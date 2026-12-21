@@ -32,6 +32,7 @@ Storage 이미지까지 비우려면 `000_reset_blog_schema.sql` 안의 `DELETE 
 4. `004_security_search_comments.sql`
 5. `005_pgcrypto_extensions_schema.sql` — 댓글 등록 시 `gen_salt does not exist` 나면 **필수**
 6. `006_guest_comment_post_check_invoker.sql` — 공개 글인데 댓글 시 `post not found` 나면 **필수**
+7. `007_rpc_guest_comment_fixup.sql` — Network에서 RPC **400 Bad Request** 나면 **필수** (005·006 적용 후에도 400일 때)
 
 ### `function gen_salt(unknown) does not exist`
 
@@ -46,6 +47,21 @@ RPC가 글 상태를 확인할 때 RLS 때문에 발행 글도 못 보는 경우
 **해결:** **`006_guest_comment_post_check_invoker.sql`** 실행.
 
 그래도 같으면 CMS에서 해당 글 **상태가「발행」**인지 확인하세요. 임시 저장·비공개 글에는 댓글을 달 수 없습니다.
+
+### RPC `create_guest_comment` 400 (Bad Request)
+
+Supabase는 DB 오류·함수 중복도 **HTTP 400**으로 내려보냅니다. 브라우저 Network → 해당 요청 → **Response** 본문의 `message` / `hint`를 확인하세요.
+
+**한 번에 정리:** SQL Editor에서 **`007_rpc_guest_comment_fixup.sql`** 실행 (구 5인자 RPC 제거, `is_private` 컬럼 보강, 스키마 캐시 갱신).
+
+자주 보이는 `message`:
+
+| message | 의미 |
+|--------|------|
+| `Could not choose the best candidate function` | 002·004 RPC가 둘 다 남음 → **007** 실행 |
+| `column "is_private" does not exist` | **004** 또는 **007** 실행 |
+| `gen_salt does not exist` | **005** 또는 **007** 실행 |
+| `post not found` | **006**·**007**, 글 **발행** 여부 확인 |
 
 ### `relation "profiles" already exists` 등이 뜰 때
 

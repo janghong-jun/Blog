@@ -1,5 +1,19 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { isUuid } from "@/lib/utils/uuid";
 import type { CommentPublic } from "@/types/database";
+
+function formatSupabaseError(error: {
+  message: string;
+  details?: string | null;
+  hint?: string | null;
+  code?: string | null;
+}): string {
+  const parts = [error.message, error.details, error.hint].filter(Boolean);
+  if (error.code && error.code.startsWith("PGRST")) {
+    parts.push(`(${error.code})`);
+  }
+  return parts.join(" — ");
+}
 
 export async function fetchApprovedComments(postId: string): Promise<CommentPublic[]> {
   const client = getSupabaseBrowserClient();
@@ -28,16 +42,30 @@ export async function createGuestComment(input: {
   if (!client) {
     return { ok: false, message: "Supabase가 연결되지 않았습니다." };
   }
-  const { data, error } = await client.rpc("create_guest_comment", {
+  if (!isUuid(input.postId)) {
+    return { ok: false, message: "글 정보가 올바르지 않습니다. 페이지를 새로고침해 주세요." };
+  }
+  const payload: {
+    p_post_id: string;
+    p_nickname: string;
+    p_password: string;
+    p_content: string;
+    p_is_private: boolean;
+    p_parent_id?: string;
+  } = {
     p_post_id: input.postId,
-    p_parent_id: input.parentId,
     p_nickname: input.nickname,
     p_password: input.password,
     p_content: input.content,
     p_is_private: input.isPrivate ?? false,
-  });
+  };
+  if (input.parentId && isUuid(input.parentId)) {
+    payload.p_parent_id = input.parentId;
+  }
+  const { data, error } = await client.rpc("create_guest_comment", payload);
   if (error) {
-    return { ok: false, message: error.message };
+    console.error("create_guest_comment", error);
+    return { ok: false, message: formatSupabaseError(error) };
   }
   return { ok: true, id: data as string };
 }

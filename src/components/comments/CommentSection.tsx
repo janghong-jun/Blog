@@ -48,6 +48,12 @@ function commentErrorMessage(message: string): string {
   if (message.includes("post not found")) {
     return "이 글에는 댓글을 달 수 없습니다. 글이 공개(발행) 상태인지 확인하거나 페이지를 새로고침해 주세요.";
   }
+  if (message.includes("Could not choose the best candidate function")) {
+    return "서버 댓글 함수 설정이 꼬였습니다. Supabase에서 007_rpc_guest_comment_fixup.sql을 실행해 주세요.";
+  }
+  if (message.includes('column "is_private" does not exist')) {
+    return "DB 마이그레이션(004 또는 007)이 필요합니다.";
+  }
   return message;
 }
 
