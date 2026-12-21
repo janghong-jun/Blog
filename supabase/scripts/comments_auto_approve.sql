@@ -40,4 +40,48 @@ UPDATE public.comments
 SET status = 'approved', updated_at = now()
 WHERE status = 'pending' AND is_admin = FALSE;
 
+-- 관리자 댓글 닉네임 통일 (이메일·display_name 노출 방지)
+UPDATE public.comments
+SET nickname = '관리자'
+WHERE is_admin = TRUE;
+
+CREATE OR REPLACE FUNCTION public.create_admin_comment(
+  p_post_id UUID,
+  p_parent_id UUID,
+  p_content TEXT
+)
+RETURNS UUID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_id UUID;
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'not admin';
+  END IF;
+  IF length(trim(p_content)) < 1 OR length(p_content) > 5000 THEN
+    RAISE EXCEPTION 'invalid content';
+  END IF;
+
+  INSERT INTO public.comments (
+    post_id, parent_id, nickname, password_hash, content, status, is_admin, is_private
+  )
+  VALUES (
+    p_post_id,
+    p_parent_id,
+    '관리자',
+    extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
+    trim(p_content),
+    'approved',
+    TRUE,
+    FALSE
+  )
+  RETURNING id INTO v_id;
+
+  RETURN v_id;
+END;
+$$;
+
 NOTIFY pgrst, 'reload schema';

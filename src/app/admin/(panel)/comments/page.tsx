@@ -6,6 +6,7 @@ import { useToast } from "@/components/admin/Toast";
 import admin from "@/components/admin/admin.module.scss";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { CommentStatus } from "@/types/database";
+import { commentAuthorLabel } from "@/lib/utils/comment-display";
 import { formatDateTime } from "@/lib/utils/slug";
 
 interface AdminComment {
@@ -20,13 +21,6 @@ interface AdminComment {
   created_at: string;
 }
 
-interface ReportRow {
-  id: string;
-  comment_id: string;
-  reason: string;
-  created_at: string;
-}
-
 export default function AdminCommentsPage() {
   return (
     <AdminGuard>
@@ -38,22 +32,17 @@ export default function AdminCommentsPage() {
 function CommentsAdmin() {
   const { toast } = useToast();
   const [rows, setRows] = useState<AdminComment[]>([]);
-  const [reports, setReports] = useState<ReportRow[]>([]);
   const [filter, setFilter] = useState<CommentStatus | "all">("all");
   const [reply, setReply] = useState<Record<string, string>>({});
 
   const load = async () => {
     const client = getSupabaseBrowserClient();
     if (!client) return;
-    const [comments, reportRows] = await Promise.all([
-      client
-        .from("comments")
-        .select("id, post_id, parent_id, nickname, content, status, is_admin, is_private, created_at")
-        .order("created_at", { ascending: false }),
-      client.from("comment_reports").select("id, comment_id, reason, created_at").order("created_at", { ascending: false }),
-    ]);
-    setRows((comments.data ?? []) as AdminComment[]);
-    setReports((reportRows.data ?? []) as ReportRow[]);
+    const { data } = await client
+      .from("comments")
+      .select("id, post_id, parent_id, nickname, content, status, is_admin, is_private, created_at")
+      .order("created_at", { ascending: false });
+    setRows((data ?? []) as AdminComment[]);
   };
 
   useEffect(() => {
@@ -120,21 +109,6 @@ function CommentsAdmin() {
         </label>
       </div>
 
-      {reports.length > 0 ? (
-        <div className={admin.card}>
-          <h2 className={admin.pageTitle} style={{ fontSize: "1rem" }}>
-            신고 {reports.length}건
-          </h2>
-          <ul className={admin.linkList}>
-            {reports.map((report) => (
-              <li key={report.id}>
-                {formatDateTime(report.created_at)} · {report.reason}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
       <div className={admin.card}>
         {visible.length === 0 ? (
           <p className={admin.meta}>표시할 댓글이 없습니다.</p>
@@ -143,8 +117,8 @@ function CommentsAdmin() {
             {visible.map((row) => (
               <li key={row.id}>
                 <p style={{ margin: "0 0 var(--space-2)" }}>
-                  <strong>{row.nickname}</strong>
-                  {row.is_admin ? " · 관리자" : ""}
+                  <strong>{commentAuthorLabel(row)}</strong>
+                  {row.parent_id ? " · 답글" : ""}
                   {row.is_private ? " · 비공개" : ""}
                   <span className={admin.meta}>
                     {" "}

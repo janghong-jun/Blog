@@ -149,17 +149,3 @@ export async function deleteGuestComment(
   if (error) return { ok: false, message: error.message };
   return { ok: Boolean(data) };
 }
-
-export async function reportComment(
-  commentId: string,
-  reason: string,
-): Promise<{ ok: boolean; message?: string }> {
-  const client = getSupabaseBrowserClient();
-  if (!client) return { ok: false, message: "Supabase가 연결되지 않았습니다." };
-  const { error } = await client.rpc("report_comment", {
-    p_comment_id: commentId,
-    p_reason: reason.slice(0, 500),
-  });
-  if (error) return { ok: false, message: error.message };
-  return { ok: true };
-}

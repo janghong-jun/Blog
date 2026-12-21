@@ -323,7 +323,6 @@
   AS $$
   DECLARE
     v_id UUID;
-    v_name TEXT;
   BEGIN
     IF NOT public.is_admin() THEN
       RAISE EXCEPTION 'not admin';
@@ -332,17 +331,13 @@
       RAISE EXCEPTION 'invalid content';
     END IF;
 
-    SELECT COALESCE(display_name, '관리자') INTO v_name
-    FROM public.profiles
-    WHERE id = auth.uid();
-
     INSERT INTO public.comments (
       post_id, parent_id, nickname, password_hash, content, status, is_admin, is_private
     )
     VALUES (
       p_post_id,
       p_parent_id,
-      COALESCE(v_name, '관리자'),
+      '관리자',
       extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       trim(p_content),
       'approved',

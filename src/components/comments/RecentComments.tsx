@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { postViewHref } from "@/lib/paths";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { commentAuthorLabel } from "@/lib/utils/comment-display";
 import { formatDateTime } from "@/lib/utils/slug";
 import styles from "./RecentComments.module.scss";
 
@@ -11,6 +12,7 @@ interface RecentRow {
   id: string;
   content: string;
   nickname: string;
+  is_admin: boolean;
   created_at: string;
   post_id: string;
   post_slug?: string;
@@ -27,7 +29,7 @@ export function RecentComments() {
     (async () => {
       const { data: comments } = await client
         .from("comments_public")
-        .select("id, content, nickname, created_at, post_id")
+        .select("id, content, nickname, is_admin, created_at, post_id")
         .order("created_at", { ascending: false })
         .limit(5);
 
@@ -63,7 +65,7 @@ export function RecentComments() {
         {rows.map((row) => (
           <li key={row.id}>
             <p className={styles.excerpt}>
-              <strong>{row.nickname}</strong> · {row.content.slice(0, 80)}
+              <strong>{commentAuthorLabel(row)}</strong> · {row.content.slice(0, 80)}
               {row.content.length > 80 ? "…" : ""}
             </p>
             <p className={styles.meta}>

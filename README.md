@@ -2,7 +2,7 @@
 
 Next.js(App Router) 정적 export + Supabase 기반 개인 블로그 및 CMS입니다.
 
-- **공개 블로그**: 글 목록·상세, 카테고리, 검색, 댓글(승인제), RSS
+- **공개 블로그**: 글 목록·상세, 카테고리, 검색, 댓글·답글, RSS
 - **관리자 CMS**: Supabase Auth, 글·댓글·카테고리·미디어 관리, Tiptap 에디터
 - **배포**: GitHub Actions → GitHub Pages (`output: 'export'`)
 
