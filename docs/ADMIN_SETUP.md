@@ -5,7 +5,7 @@
 개발 중 꼬였을 때만 사용하세요. **글·댓글·카테고리 데이터는 복구되지 않습니다.** 로그인 계정(`auth.users`)은 그대로입니다.
 
 1. Supabase SQL Editor에서 **`000_reset_blog_schema.sql`** 실행
-2. 아래 **1번** 순서대로 `001` → `002` → `003` → `004` 실행
+2. 아래 **1번** 순서대로 `001` → `002` → `003` → `004` → `005` → `006` 실행
 3. 기존 관리자 계정에 프로필 다시 연결:
 
 ```sql
@@ -30,6 +30,22 @@ Storage 이미지까지 비우려면 `000_reset_blog_schema.sql` 안의 `DELETE 
 2. `002_rls_and_rpc.sql`
 3. `003_storage.sql`
 4. `004_security_search_comments.sql`
+5. `005_pgcrypto_extensions_schema.sql` — 댓글 등록 시 `gen_salt does not exist` 나면 **필수**
+6. `006_guest_comment_post_check_invoker.sql` — 공개 글인데 댓글 시 `post not found` 나면 **필수**
+
+### `function gen_salt(unknown) does not exist`
+
+Supabase는 `pgcrypto`를 **`extensions` 스키마**에 둡니다. 댓글 RPC는 `search_path = public`이라 `gen_salt`를 못 찾습니다.
+
+**해결:** SQL Editor에서 **`005_pgcrypto_extensions_schema.sql`** 전체 실행 (004 이후 1회).
+
+### `post not found` (댓글 작성)
+
+RPC가 글 상태를 확인할 때 RLS 때문에 발행 글도 못 보는 경우가 있습니다.
+
+**해결:** **`006_guest_comment_post_check_invoker.sql`** 실행.
+
+그래도 같으면 CMS에서 해당 글 **상태가「발행」**인지 확인하세요. 임시 저장·비공개 글에는 댓글을 달 수 없습니다.
 
 ### `relation "profiles" already exists` 등이 뜰 때
 

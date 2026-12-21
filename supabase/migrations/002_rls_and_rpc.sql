@@ -124,6 +124,24 @@ GRANT SELECT ON public.comments_public TO anon, authenticated;
 -- ---------------------------------------------------------------------------
 -- RPC: public comment operations (SECURITY DEFINER)
 -- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.post_allows_guest_comments(p_post_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.posts
+    WHERE id = p_post_id
+      AND status = 'published'
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.post_allows_guest_comments(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.post_allows_guest_comments(UUID) TO anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.create_guest_comment(
   p_post_id UUID,
   p_parent_id UUID,
@@ -138,7 +156,6 @@ SET search_path = public
 AS $$
 DECLARE
   v_id UUID;
-  v_post_status public.post_status;
 BEGIN
   IF length(trim(p_nickname)) < 2 OR length(trim(p_nickname)) > 30 THEN
     RAISE EXCEPTION 'invalid nickname';
@@ -150,8 +167,7 @@ BEGIN
     RAISE EXCEPTION 'invalid content';
   END IF;
 
-  SELECT status INTO v_post_status FROM public.posts WHERE id = p_post_id;
-  IF v_post_status IS DISTINCT FROM 'published' THEN
+  IF NOT public.post_allows_guest_comments(p_post_id) THEN
     RAISE EXCEPTION 'post not found';
   END IF;
 
@@ -160,7 +176,7 @@ BEGIN
     p_post_id,
     p_parent_id,
     trim(p_nickname),
-    crypt(p_password, gen_salt('bf')),
+    extensions.crypt(p_password, extensions.gen_salt('bf')),
     trim(p_content),
     'pending'
   )
@@ -195,7 +211,7 @@ BEGIN
   WHERE id = p_comment_id
     AND is_admin = FALSE
     AND status IN ('approved', 'pending')
-    AND password_hash = crypt(p_password, password_hash);
+    AND password_hash = extensions.crypt(p_password, password_hash);
 
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count > 0;
@@ -221,7 +237,7 @@ BEGIN
   SET status = 'deleted', updated_at = now()
   WHERE id = p_comment_id
     AND is_admin = FALSE
-    AND password_hash = crypt(p_password, password_hash);
+    AND password_hash = extensions.crypt(p_password, password_hash);
 
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count > 0;

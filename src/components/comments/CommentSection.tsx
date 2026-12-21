@@ -45,6 +45,9 @@ function commentErrorMessage(message: string): string {
   if (message.includes("invalid nickname")) return "닉네임은 2자 이상 30자 이하로 입력해 주세요.";
   if (message.includes("invalid password")) return "비밀번호는 4자 이상이어야 합니다.";
   if (message.includes("invalid parent")) return "답글을 달 수 없는 댓글입니다.";
+  if (message.includes("post not found")) {
+    return "이 글에는 댓글을 달 수 없습니다. 글이 공개(발행) 상태인지 확인하거나 페이지를 새로고침해 주세요.";
+  }
   return message;
 }
 
