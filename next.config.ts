@@ -22,8 +22,11 @@ loadOptionalEnvFile(".env local");
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+const isProdBuild = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
-  output: "export",
+  // 개발: 새 글 slug 즉시 열기 / 배포: GitHub Pages 정적 export
+  output: isProdBuild ? "export" : undefined,
   basePath: basePath || undefined,
   assetPrefix: basePath ? `${basePath}/` : undefined,
   images: {

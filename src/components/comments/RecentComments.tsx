@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { postViewHref } from "@/lib/paths";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils/slug";
 import styles from "./RecentComments.module.scss";
@@ -67,7 +68,7 @@ export function RecentComments() {
             </p>
             <p className={styles.meta}>
               {row.post_slug ? (
-                <Link href={`/posts/${row.post_slug}/`}>
+                <Link href={postViewHref(row.post_slug ?? "")}>
                   {row.post_title ?? "글 보기"}
                 </Link>
               ) : null}

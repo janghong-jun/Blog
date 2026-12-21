@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { postViewHref } from "@/lib/paths";
 import type { PostWithRelations } from "@/types/database";
 import { formatDate } from "@/lib/utils/slug";
 import styles from "./PostCard.module.scss";
@@ -11,7 +12,7 @@ export function PostCard({ post }: PostCardProps) {
   return (
     <article className={styles.card}>
       {post.thumbnail_url ? (
-        <Link href={`/posts/${post.slug}/`} className={styles.thumb}>
+        <Link href={postViewHref(post.slug)} className={styles.thumb}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={post.thumbnail_url} alt="" loading="lazy" />
         </Link>
@@ -26,7 +27,7 @@ export function PostCard({ post }: PostCardProps) {
           </Link>
         ) : null}
         <h2 className={styles.title}>
-          <Link href={`/posts/${post.slug}/`}>{post.title}</Link>
+          <Link href={postViewHref(post.slug)}>{post.title}</Link>
         </h2>
         {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
         {post.tags && post.tags.length > 0 ? (

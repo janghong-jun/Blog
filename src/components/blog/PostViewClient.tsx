@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { PostArticle } from "@/components/blog/PostArticle";
+import { fetchPublishedPostBySlugClient } from "@/features/posts/client-queries";
+import type { PostWithRelations } from "@/types/database";
+
+export function PostViewClient() {
+  const searchParams = useSearchParams();
+  const slug = searchParams.get("slug")?.trim() ?? "";
+  const [post, setPost] = useState<PostWithRelations | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!slug) {
+      setError("글 주소(slug)가 없습니다.");
+      setLoading(false);
+      return;
+    }
+    if (slug === "_") {
+      setError("표시할 글이 없습니다.");
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    void fetchPublishedPostBySlugClient(slug).then((data) => {
+      if (!data) {
+        setPost(null);
+        setError(
+          "공개된 글을 찾지 못했습니다. 발행 상태인지 확인하거나 slug가 맞는지 봐 주세요.",
+        );
+      } else {
+        setPost(data);
+        document.title = `${data.title} · ${document.title.split("·").pop()?.trim() ?? "Blog"}`;
+      }
+      setLoading(false);
+    });
+  }, [slug]);
+
+  if (loading) {
+    return <p style={{ color: "var(--text-secondary)" }}>글을 불러오는 중…</p>;
+  }
+
+  if (error || !post) {
+    return (
+      <div>
+        <h1>글을 표시할 수 없음</h1>
+        <p role="alert">{error}</p>
+        <p>
+          <Link href="/posts/">글 목록</Link>
+        </p>
+        {slug ? (
+          <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
+            slug: <code>{slug}</code>
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return <PostArticle post={post} />;
+}

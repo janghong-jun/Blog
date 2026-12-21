@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { postViewHref } from "@/lib/paths";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Category, Post } from "@/types/database";
 import { formatDate } from "@/lib/utils/slug";
@@ -91,7 +92,7 @@ export function SearchPageClient() {
       <ul className={styles.results}>
         {results.map((post) => (
           <li key={post.id}>
-            <Link href={`/posts/${post.slug}/`}>{post.title}</Link>
+            <Link href={postViewHref(post.slug)}>{post.title}</Link>
             {post.excerpt ? <p>{post.excerpt}</p> : null}
             <time dateTime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
           </li>

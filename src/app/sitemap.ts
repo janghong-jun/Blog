@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { fetchPublishedSlugs } from "@/features/posts/queries";
 import { fetchCategories } from "@/features/categories/queries";
-import { absoluteUrl } from "@/lib/paths";
+import { absoluteUrl, postViewAbsoluteUrl } from "@/lib/paths";
 
 export const dynamic = "force-static";
 
@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const posts: MetadataRoute.Sitemap = slugs.map((slug) => ({
-    url: absoluteUrl(`/posts/${slug}/`),
+    url: postViewAbsoluteUrl(slug),
     changeFrequency: "weekly",
     priority: 0.8,
   }));

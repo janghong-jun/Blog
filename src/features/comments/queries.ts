@@ -8,11 +8,9 @@ function formatSupabaseError(error: {
   hint?: string | null;
   code?: string | null;
 }): string {
-  const parts = [error.message, error.details, error.hint].filter(Boolean);
-  if (error.code && error.code.startsWith("PGRST")) {
-    parts.push(`(${error.code})`);
-  }
-  return parts.join(" — ");
+  // hint/details에 컬럼명(is_private 등)이 들어가 UI가 SQL 안내로 오인하는 경우가 있어 message만 표시
+  if (error.message) return error.message;
+  return error.details ?? "요청을 처리하지 못했습니다.";
 }
 
 export async function resolvePublishedPostId(postSlug: string): Promise<string | null> {
@@ -63,22 +61,14 @@ export async function createGuestComment(input: {
   if (!isUuid(resolvedId)) {
     return { ok: false, message: "글 정보가 올바르지 않습니다. 페이지를 새로고침해 주세요." };
   }
-  const payload: {
-    p_post_id: string;
-    p_post_slug: string;
-    p_nickname: string;
-    p_password: string;
-    p_content: string;
-    p_is_private: boolean;
-    p_parent_id?: string;
-  } = {
+  const payload: Record<string, string | boolean> = {
     p_post_id: resolvedId,
     p_post_slug: input.postSlug.trim(),
     p_nickname: input.nickname,
     p_password: input.password,
     p_content: input.content,
-    p_is_private: input.isPrivate ?? false,
   };
+  if (input.isPrivate) payload.p_is_private = true;
   if (input.parentId && isUuid(input.parentId)) {
     payload.p_parent_id = input.parentId;
   }

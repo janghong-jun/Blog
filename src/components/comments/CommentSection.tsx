@@ -53,12 +53,8 @@ function commentErrorMessage(message: string): string {
   if (message.includes("post not found")) {
     return "글이 DB에서 찾아지지 않습니다. 페이지를 새로고침하거나 같은 Supabase 프로젝트(.env)를 쓰는지 확인해 주세요.";
   }
-  if (
-    message.includes("Could not choose the best candidate function") ||
-    message.includes("gen_salt") ||
-    message.includes("is_private")
-  ) {
-    return "Supabase에서 supabase/scripts/fix_guest_comments_once.sql 을 한 번만 실행해 주세요.";
+  if (message.includes("Could not find the function")) {
+    return "댓글 API가 아직 맞지 않습니다. Supabase SQL Editor에서 fix_guest_comments_once.sql 을 실행한 뒤, 1~2분 후 다시 시도해 주세요.";
   }
   return message;
 }

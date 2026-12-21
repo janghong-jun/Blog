@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { slugify } from "@/lib/utils/slug";
-import { withBasePath } from "@/lib/paths";
+import { postViewHref, withBasePath } from "@/lib/paths";
 import {
   contentJsonToHtml,
   isTiptapDoc,
@@ -140,9 +140,11 @@ export function PostEditor({ postId }: PostEditorProps) {
       if (result.id && !postId) {
         window.history.replaceState(null, "", withBasePath(`/admin/posts/edit/?id=${result.id}`));
       }
-      const label =
-        payload.status === "published" ? "글을 발행했습니다." : "저장했습니다.";
-      toast(label, "success");
+      if (payload.status === "published") {
+        toast("글을 발행했습니다. 공개 링크에서 확인하세요.", "success");
+      } else {
+        toast("저장했습니다.", "success");
+      }
     },
     [form, postId, toast],
   );
@@ -205,6 +207,15 @@ export function PostEditor({ postId }: PostEditorProps) {
           </button>
         </div>
       </header>
+
+      {form.status === "published" && form.slug ? (
+        <p className={admin.meta}>
+          공개 링크:{" "}
+          <Link href={postViewHref(form.slug)} target="_blank" rel="noopener noreferrer">
+            글 보기
+          </Link>
+        </p>
+      ) : null}
 
       {legacyTiptap ? (
         <p className={admin.alert} role="status">

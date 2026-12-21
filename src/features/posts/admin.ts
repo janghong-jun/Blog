@@ -65,7 +65,7 @@ export async function savePost(
         : form.published_at || null,
   };
 
-  let postId: string | undefined = form.id;
+  const postId: string | undefined = form.id;
 
   if (postId) {
     let query = db.from("posts").update(basePayload).eq("id", postId);
