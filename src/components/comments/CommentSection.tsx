@@ -53,11 +53,12 @@ function commentErrorMessage(message: string): string {
   if (message.includes("post not found")) {
     return "글이 DB에서 찾아지지 않습니다. 페이지를 새로고침하거나 같은 Supabase 프로젝트(.env)를 쓰는지 확인해 주세요.";
   }
-  if (message.includes("Could not choose the best candidate function")) {
-    return "서버 댓글 함수 설정이 꼬였습니다. Supabase에서 007_rpc_guest_comment_fixup.sql을 실행해 주세요.";
-  }
-  if (message.includes('column "is_private" does not exist')) {
-    return "DB 마이그레이션(004 또는 007)이 필요합니다.";
+  if (
+    message.includes("Could not choose the best candidate function") ||
+    message.includes("gen_salt") ||
+    message.includes("is_private")
+  ) {
+    return "Supabase에서 supabase/scripts/fix_guest_comments_once.sql 을 한 번만 실행해 주세요.";
   }
   return message;
 }

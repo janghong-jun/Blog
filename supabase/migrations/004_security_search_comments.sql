@@ -1,6 +1,8 @@
   -- Hardening: admin flag, comment privacy/spam, body+tag search, report RPC
   -- Run after 001–003. Safe to re-run most statements.
 
+  CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+
   -- ---------------------------------------------------------------------------
   -- Posts: featured flag
   -- ---------------------------------------------------------------------------
@@ -145,27 +147,11 @@
   GRANT EXECUTE ON FUNCTION public.report_comment(UUID, TEXT) TO anon, authenticated;
 
   -- ---------------------------------------------------------------------------
-  -- Guest comment RPCs with validation, rate limit, duplicate check
+  -- Guest comment RPC (rate limit, slug/id resolve, pgcrypto)
   -- ---------------------------------------------------------------------------
-  CREATE OR REPLACE FUNCTION public.post_allows_guest_comments(p_post_id UUID)
-  RETURNS BOOLEAN
-  LANGUAGE sql
-  STABLE
-  SECURITY INVOKER
-  SET search_path = public
-  AS $$
-    SELECT EXISTS (
-      SELECT 1
-      FROM public.posts
-      WHERE id = p_post_id
-        AND status = 'published'
-    );
-  $$;
-
-  REVOKE ALL ON FUNCTION public.post_allows_guest_comments(UUID) FROM PUBLIC;
-  GRANT EXECUTE ON FUNCTION public.post_allows_guest_comments(UUID) TO anon, authenticated;
-
   DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT);
+  DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN);
+  DROP FUNCTION IF EXISTS public.post_allows_guest_comments(UUID);
 
   CREATE OR REPLACE FUNCTION public.create_guest_comment(
     p_post_id UUID,
@@ -173,7 +159,8 @@
     p_nickname TEXT,
     p_password TEXT,
     p_content TEXT,
-    p_is_private BOOLEAN DEFAULT FALSE
+    p_is_private BOOLEAN DEFAULT FALSE,
+    p_post_slug TEXT DEFAULT NULL
   )
   RETURNS UUID
   LANGUAGE plpgsql
@@ -182,9 +169,30 @@
   AS $$
   DECLARE
     v_id UUID;
+    v_post_id UUID;
+    v_status public.post_status;
     v_parent_post UUID;
     v_parent_status public.comment_status;
   BEGIN
+    PERFORM set_config('row_security', 'off', true);
+
+    IF p_post_slug IS NOT NULL AND btrim(p_post_slug) <> '' THEN
+      SELECT id, status INTO v_post_id, v_status
+      FROM public.posts
+      WHERE slug = btrim(p_post_slug);
+    ELSE
+      SELECT id, status INTO v_post_id, v_status
+      FROM public.posts
+      WHERE id = p_post_id;
+    END IF;
+
+    IF v_post_id IS NULL THEN
+      RAISE EXCEPTION 'post not found';
+    END IF;
+    IF v_status IS DISTINCT FROM 'published' THEN
+      RAISE EXCEPTION 'post not published';
+    END IF;
+
     IF length(trim(p_nickname)) < 2 OR length(trim(p_nickname)) > 30 THEN
       RAISE EXCEPTION 'invalid nickname';
     END IF;
@@ -195,22 +203,18 @@
       RAISE EXCEPTION 'invalid content';
     END IF;
 
-    IF NOT public.post_allows_guest_comments(p_post_id) THEN
-      RAISE EXCEPTION 'post not found';
-    END IF;
-
     IF p_parent_id IS NOT NULL THEN
       SELECT post_id, status INTO v_parent_post, v_parent_status
       FROM public.comments
       WHERE id = p_parent_id;
-      IF v_parent_post IS DISTINCT FROM p_post_id OR v_parent_status IS DISTINCT FROM 'approved' THEN
+      IF v_parent_post IS DISTINCT FROM v_post_id OR v_parent_status IS DISTINCT FROM 'approved' THEN
         RAISE EXCEPTION 'invalid parent';
       END IF;
     END IF;
 
     IF (
       SELECT count(*) FROM public.comments
-      WHERE post_id = p_post_id
+      WHERE post_id = v_post_id
         AND created_at > now() - interval '1 minute'
         AND status <> 'deleted'
     ) >= 8 THEN
@@ -219,7 +223,7 @@
 
     IF EXISTS (
       SELECT 1 FROM public.comments
-      WHERE post_id = p_post_id
+      WHERE post_id = v_post_id
         AND nickname = trim(p_nickname)
         AND created_at > now() - interval '30 seconds'
         AND status <> 'deleted'
@@ -229,7 +233,7 @@
 
     IF EXISTS (
       SELECT 1 FROM public.comments
-      WHERE post_id = p_post_id
+      WHERE post_id = v_post_id
         AND content = trim(p_content)
         AND created_at > now() - interval '1 day'
         AND status <> 'deleted'
@@ -241,7 +245,7 @@
       post_id, parent_id, nickname, password_hash, content, status, is_private
     )
     VALUES (
-      p_post_id,
+      v_post_id,
       p_parent_id,
       trim(p_nickname),
       extensions.crypt(p_password, extensions.gen_salt('bf')),
@@ -255,8 +259,12 @@
   END;
   $$;
 
-  REVOKE ALL ON FUNCTION public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN) FROM PUBLIC;
-  GRANT EXECUTE ON FUNCTION public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN) TO anon, authenticated;
+  REVOKE ALL ON FUNCTION public.create_guest_comment(
+    UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT
+  ) FROM PUBLIC;
+  GRANT EXECUTE ON FUNCTION public.create_guest_comment(
+    UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT
+  ) TO anon, authenticated;
 
   CREATE OR REPLACE FUNCTION public.create_admin_comment(
     p_post_id UUID,

@@ -1,11 +1,15 @@
--- Fix P0001 "post not found":
--- 1) SECURITY INVOKER inside SECURITY DEFINER runs as function owner (not anon) → can't see posts
--- 2) Stale post UUID in static HTML vs current DB → resolve by slug
+-- 댓글 RPC만 고칠 때: 이 파일만 SQL Editor에서 1회 실행하세요.
+-- (001~004를 처음부터 다시 돌릴 필요 없음. 004를 다시 실행해도 됩니다.)
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
+ALTER TABLE public.comments
+  ADD COLUMN IF NOT EXISTS is_private BOOLEAN NOT NULL DEFAULT FALSE;
+
 DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT);
 DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN);
+DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT);
+DROP FUNCTION IF EXISTS public.post_allows_guest_comments(UUID);
 
 CREATE OR REPLACE FUNCTION public.create_guest_comment(
   p_post_id UUID,
@@ -112,10 +116,6 @@ BEGIN
   RETURN v_id;
 END;
 $$;
-
-ALTER FUNCTION public.create_guest_comment(
-  UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT
-) OWNER TO postgres;
 
 REVOKE ALL ON FUNCTION public.create_guest_comment(
   UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT

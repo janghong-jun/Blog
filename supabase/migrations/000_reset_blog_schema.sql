@@ -46,6 +46,8 @@ DROP FUNCTION IF EXISTS public.search_posts(TEXT, TEXT, INT, INT);
 DROP FUNCTION IF EXISTS public.search_posts(TEXT, TEXT, TEXT, INT, INT);
 DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT);
 DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN);
+DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT);
+DROP FUNCTION IF EXISTS public.post_allows_guest_comments(UUID);
 DROP FUNCTION IF EXISTS public.create_admin_comment(UUID, UUID, TEXT);
 DROP FUNCTION IF EXISTS public.update_guest_comment(UUID, TEXT, TEXT);
 DROP FUNCTION IF EXISTS public.delete_guest_comment(UUID, TEXT);

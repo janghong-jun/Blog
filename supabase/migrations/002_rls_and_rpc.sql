@@ -124,24 +124,6 @@ GRANT SELECT ON public.comments_public TO anon, authenticated;
 -- ---------------------------------------------------------------------------
 -- RPC: public comment operations (SECURITY DEFINER)
 -- ---------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION public.post_allows_guest_comments(p_post_id UUID)
-RETURNS BOOLEAN
-LANGUAGE sql
-STABLE
-SECURITY INVOKER
-SET search_path = public
-AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.posts
-    WHERE id = p_post_id
-      AND status = 'published'
-  );
-$$;
-
-REVOKE ALL ON FUNCTION public.post_allows_guest_comments(UUID) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.post_allows_guest_comments(UUID) TO anon, authenticated;
-
 CREATE OR REPLACE FUNCTION public.create_guest_comment(
   p_post_id UUID,
   p_parent_id UUID,
@@ -165,10 +147,6 @@ BEGIN
   END IF;
   IF length(trim(p_content)) < 1 OR length(p_content) > 5000 THEN
     RAISE EXCEPTION 'invalid content';
-  END IF;
-
-  IF NOT public.post_allows_guest_comments(p_post_id) THEN
-    RAISE EXCEPTION 'post not found';
   END IF;
 
   INSERT INTO public.comments (post_id, parent_id, nickname, password_hash, content, status)
