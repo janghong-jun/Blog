@@ -114,6 +114,7 @@ export interface Database {
           p_password: string;
           p_content: string;
           p_is_private?: boolean;
+          p_post_slug?: string | null;
         };
         Returns: string;
       };

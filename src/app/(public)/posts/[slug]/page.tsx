@@ -148,7 +148,7 @@ export default async function PostDetailPage({ params }: PageProps) {
           </ul>
         </section>
       ) : null}
-      <CommentSection postId={post.id} />
+      <CommentSection postId={post.id} postSlug={post.slug} />
     </article>
   );
 }

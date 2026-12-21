@@ -1,0 +1,127 @@
+-- Fix P0001 "post not found":
+-- 1) SECURITY INVOKER inside SECURITY DEFINER runs as function owner (not anon) → can't see posts
+-- 2) Stale post UUID in static HTML vs current DB → resolve by slug
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+
+DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT);
+DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN);
+
+CREATE OR REPLACE FUNCTION public.create_guest_comment(
+  p_post_id UUID,
+  p_parent_id UUID,
+  p_nickname TEXT,
+  p_password TEXT,
+  p_content TEXT,
+  p_is_private BOOLEAN DEFAULT FALSE,
+  p_post_slug TEXT DEFAULT NULL
+)
+RETURNS UUID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_id UUID;
+  v_post_id UUID;
+  v_status public.post_status;
+  v_parent_post UUID;
+  v_parent_status public.comment_status;
+BEGIN
+  PERFORM set_config('row_security', 'off', true);
+
+  IF p_post_slug IS NOT NULL AND btrim(p_post_slug) <> '' THEN
+    SELECT id, status INTO v_post_id, v_status
+    FROM public.posts
+    WHERE slug = btrim(p_post_slug);
+  ELSE
+    SELECT id, status INTO v_post_id, v_status
+    FROM public.posts
+    WHERE id = p_post_id;
+  END IF;
+
+  IF v_post_id IS NULL THEN
+    RAISE EXCEPTION 'post not found';
+  END IF;
+  IF v_status IS DISTINCT FROM 'published' THEN
+    RAISE EXCEPTION 'post not published';
+  END IF;
+
+  IF length(trim(p_nickname)) < 2 OR length(trim(p_nickname)) > 30 THEN
+    RAISE EXCEPTION 'invalid nickname';
+  END IF;
+  IF length(p_password) < 4 OR length(p_password) > 72 THEN
+    RAISE EXCEPTION 'invalid password';
+  END IF;
+  IF length(trim(p_content)) < 1 OR length(p_content) > 5000 THEN
+    RAISE EXCEPTION 'invalid content';
+  END IF;
+
+  IF p_parent_id IS NOT NULL THEN
+    SELECT post_id, status INTO v_parent_post, v_parent_status
+    FROM public.comments
+    WHERE id = p_parent_id;
+    IF v_parent_post IS DISTINCT FROM v_post_id OR v_parent_status IS DISTINCT FROM 'approved' THEN
+      RAISE EXCEPTION 'invalid parent';
+    END IF;
+  END IF;
+
+  IF (
+    SELECT count(*) FROM public.comments
+    WHERE post_id = v_post_id
+      AND created_at > now() - interval '1 minute'
+      AND status <> 'deleted'
+  ) >= 8 THEN
+    RAISE EXCEPTION 'rate limited';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.comments
+    WHERE post_id = v_post_id
+      AND nickname = trim(p_nickname)
+      AND created_at > now() - interval '30 seconds'
+      AND status <> 'deleted'
+  ) THEN
+    RAISE EXCEPTION 'rate limited';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.comments
+    WHERE post_id = v_post_id
+      AND content = trim(p_content)
+      AND created_at > now() - interval '1 day'
+      AND status <> 'deleted'
+  ) THEN
+    RAISE EXCEPTION 'duplicate comment';
+  END IF;
+
+  INSERT INTO public.comments (
+    post_id, parent_id, nickname, password_hash, content, status, is_private
+  )
+  VALUES (
+    v_post_id,
+    p_parent_id,
+    trim(p_nickname),
+    extensions.crypt(p_password, extensions.gen_salt('bf')),
+    trim(p_content),
+    'pending',
+    COALESCE(p_is_private, FALSE)
+  )
+  RETURNING id INTO v_id;
+
+  RETURN v_id;
+END;
+$$;
+
+ALTER FUNCTION public.create_guest_comment(
+  UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT
+) OWNER TO postgres;
+
+REVOKE ALL ON FUNCTION public.create_guest_comment(
+  UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT
+) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.create_guest_comment(
+  UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT
+) TO anon, authenticated;
+
+NOTIFY pgrst, 'reload schema';

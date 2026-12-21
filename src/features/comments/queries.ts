@@ -15,6 +15,22 @@ function formatSupabaseError(error: {
   return parts.join(" — ");
 }
 
+export async function resolvePublishedPostId(postSlug: string): Promise<string | null> {
+  const client = getSupabaseBrowserClient();
+  if (!client || !postSlug.trim()) return null;
+  const { data, error } = await client
+    .from("posts")
+    .select("id")
+    .eq("slug", postSlug.trim())
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) {
+    console.error("resolvePublishedPostId", error);
+    return null;
+  }
+  return data?.id ?? null;
+}
+
 export async function fetchApprovedComments(postId: string): Promise<CommentPublic[]> {
   const client = getSupabaseBrowserClient();
   if (!client) return [];
@@ -32,6 +48,7 @@ export async function fetchApprovedComments(postId: string): Promise<CommentPubl
 
 export async function createGuestComment(input: {
   postId: string;
+  postSlug: string;
   parentId: string | null;
   nickname: string;
   password: string;
@@ -42,18 +59,21 @@ export async function createGuestComment(input: {
   if (!client) {
     return { ok: false, message: "Supabase가 연결되지 않았습니다." };
   }
-  if (!isUuid(input.postId)) {
+  const resolvedId = (await resolvePublishedPostId(input.postSlug)) ?? input.postId;
+  if (!isUuid(resolvedId)) {
     return { ok: false, message: "글 정보가 올바르지 않습니다. 페이지를 새로고침해 주세요." };
   }
   const payload: {
     p_post_id: string;
+    p_post_slug: string;
     p_nickname: string;
     p_password: string;
     p_content: string;
     p_is_private: boolean;
     p_parent_id?: string;
   } = {
-    p_post_id: input.postId,
+    p_post_id: resolvedId,
+    p_post_slug: input.postSlug.trim(),
     p_nickname: input.nickname,
     p_password: input.password,
     p_content: input.content,

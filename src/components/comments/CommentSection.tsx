@@ -7,6 +7,7 @@ import {
   deleteGuestComment,
   fetchApprovedComments,
   reportComment,
+  resolvePublishedPostId,
   updateGuestComment,
 } from "@/features/comments/queries";
 import { formatDateTime } from "@/lib/utils/slug";
@@ -14,6 +15,7 @@ import styles from "./CommentSection.module.scss";
 
 interface CommentSectionProps {
   postId: string;
+  postSlug: string;
 }
 
 interface CommentNode extends CommentPublic {
@@ -45,8 +47,11 @@ function commentErrorMessage(message: string): string {
   if (message.includes("invalid nickname")) return "닉네임은 2자 이상 30자 이하로 입력해 주세요.";
   if (message.includes("invalid password")) return "비밀번호는 4자 이상이어야 합니다.";
   if (message.includes("invalid parent")) return "답글을 달 수 없는 댓글입니다.";
+  if (message.includes("post not published")) {
+    return "발행된 글에만 댓글을 달 수 있습니다. 관리자에서 글 상태를「발행」으로 저장해 주세요.";
+  }
   if (message.includes("post not found")) {
-    return "이 글에는 댓글을 달 수 없습니다. 글이 공개(발행) 상태인지 확인하거나 페이지를 새로고침해 주세요.";
+    return "글이 DB에서 찾아지지 않습니다. 페이지를 새로고침하거나 같은 Supabase 프로젝트(.env)를 쓰는지 확인해 주세요.";
   }
   if (message.includes("Could not choose the best candidate function")) {
     return "서버 댓글 함수 설정이 꼬였습니다. Supabase에서 007_rpc_guest_comment_fixup.sql을 실행해 주세요.";
@@ -64,7 +69,7 @@ function canSubmitComment(): boolean {
   return Date.now() - last > 30_000;
 }
 
-export function CommentSection({ postId }: CommentSectionProps) {
+export function CommentSection({ postId, postSlug }: CommentSectionProps) {
   const [comments, setComments] = useState<CommentPublic[]>([]);
   const [loading, setLoading] = useState(true);
   const [nickname, setNickname] = useState("");
@@ -77,10 +82,11 @@ export function CommentSection({ postId }: CommentSectionProps) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const data = await fetchApprovedComments(postId);
+    const id = (await resolvePublishedPostId(postSlug)) ?? postId;
+    const data = await fetchApprovedComments(id);
     setComments(data);
     setLoading(false);
-  }, [postId]);
+  }, [postId, postSlug]);
 
   useEffect(() => {
     load();
@@ -98,6 +104,7 @@ export function CommentSection({ postId }: CommentSectionProps) {
     }
     const result = await createGuestComment({
       postId,
+      postSlug,
       parentId,
       nickname,
       password,

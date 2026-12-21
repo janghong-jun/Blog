@@ -33,6 +33,7 @@ Storage 이미지까지 비우려면 `000_reset_blog_schema.sql` 안의 `DELETE 
 5. `005_pgcrypto_extensions_schema.sql` — 댓글 등록 시 `gen_salt does not exist` 나면 **필수**
 6. `006_guest_comment_post_check_invoker.sql` — 공개 글인데 댓글 시 `post not found` 나면 **필수**
 7. `007_rpc_guest_comment_fixup.sql` — Network에서 RPC **400 Bad Request** 나면 **필수** (005·006 적용 후에도 400일 때)
+8. `008_guest_comment_post_resolve.sql` — Response에 **`P0001` / `post not found`** 나면 **필수**
 
 ### `function gen_salt(unknown) does not exist`
 
@@ -40,13 +41,18 @@ Supabase는 `pgcrypto`를 **`extensions` 스키마**에 둡니다. 댓글 RPC는
 
 **해결:** SQL Editor에서 **`005_pgcrypto_extensions_schema.sql`** 전체 실행 (004 이후 1회).
 
-### `post not found` (댓글 작성)
+### `post not found` / `P0001` (댓글 작성)
 
-RPC가 글 상태를 확인할 때 RLS 때문에 발행 글도 못 보는 경우가 있습니다.
+**해결:** **`008_guest_comment_post_resolve.sql`** 실행 (006·007 이후).
 
-**해결:** **`006_guest_comment_post_check_invoker.sql`** 실행.
+- 예전 RPC는 DEFINER 안에서 INVOKER를 호출해 **글 조회가 실패**할 수 있음 → 008에서 `row_security` 끄고 slug로 글 ID 재조회
+- Response가 **`post not published`** 이면 CMS에서 글을 **발행**으로 저장
 
-그래도 같으면 CMS에서 해당 글 **상태가「발행」**인지 확인하세요. 임시 저장·비공개 글에는 댓글을 달 수 없습니다.
+```sql
+SELECT id, slug, status FROM public.posts ORDER BY updated_at DESC LIMIT 5;
+```
+
+브라우저가 붙는 Supabase URL과 `.env.local`의 `NEXT_PUBLIC_SUPABASE_URL`이 **같은 프로젝트**인지도 확인하세요.
 
 ### RPC `create_guest_comment` 400 (Bad Request)
 
