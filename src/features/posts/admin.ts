@@ -66,8 +66,9 @@ export async function savePost(
 ): Promise<{ ok: boolean; id?: string; updated_at?: string; error?: string }> {
   const client = getSupabaseBrowserClient();
   if (!client) return { ok: false, error: "Supabase 미연결" };
+  const db = client;
 
-  const payload = {
+  const basePayload = {
     title: form.title.trim(),
     slug: form.slug.trim() || slugify(form.title),
     excerpt: form.excerpt.trim() || null,
@@ -79,30 +80,35 @@ export async function savePost(
       form.status === "published"
         ? form.published_at || new Date().toISOString()
         : form.published_at || null,
-    is_featured: form.is_featured,
   };
+  const payloadWithFeatured = { ...basePayload, is_featured: form.is_featured };
 
   let postId: string | undefined = form.id;
   let updatedAt: string | undefined;
 
-  if (postId) {
-    let query = client.from("posts").update(payload).eq("id", postId);
-    if (form.updated_at) query = query.eq("updated_at", form.updated_at);
-    const { data, error } = await query.select("id, updated_at").maybeSingle();
-    if (error) return { ok: false, error: error.message };
-    if (!data) {
-      return {
-        ok: false,
-        error: "다른 저장과 충돌했습니다. 페이지를 새로고침한 뒤 다시 저장하세요.",
-      };
+  async function write(row: typeof basePayload | typeof payloadWithFeatured) {
+    if (postId) {
+      let query = db.from("posts").update(row).eq("id", postId);
+      if (form.updated_at) query = query.eq("updated_at", form.updated_at);
+      return query.select("id, updated_at").maybeSingle();
     }
-    updatedAt = data.updated_at;
-  } else {
-    const { data, error } = await client.from("posts").insert(payload).select("id, updated_at").single();
-    if (error) return { ok: false, error: error.message };
-    postId = data.id;
-    updatedAt = data.updated_at;
+    return db.from("posts").insert(row).select("id, updated_at").single();
   }
+
+  let result = await write(payloadWithFeatured);
+  if (result.error?.message.includes("is_featured")) {
+    result = await write(basePayload);
+  }
+  const { data, error } = result;
+  if (error) return { ok: false, error: error.message };
+  if (!data) {
+    return {
+      ok: false,
+      error: "다른 저장과 충돌했습니다. 페이지를 새로고침한 뒤 다시 저장하세요.",
+    };
+  }
+  postId = data.id;
+  updatedAt = data.updated_at;
 
   const tagIds = await upsertTags(form.tagNames);
   if (!postId) return { ok: false, error: "post id missing" };

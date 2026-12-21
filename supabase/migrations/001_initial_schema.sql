@@ -75,7 +75,8 @@ CREATE TABLE public.posts (
   published_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  view_count INT NOT NULL DEFAULT 0
+  view_count INT NOT NULL DEFAULT 0,
+  is_featured BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE INDEX posts_status_published_at_idx ON public.posts (status, published_at DESC);

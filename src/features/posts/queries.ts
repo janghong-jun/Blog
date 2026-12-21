@@ -2,7 +2,19 @@ import { createSupabaseClient } from "@/lib/supabase/client";
 import type { Post, PostWithRelations, Category, Tag } from "@/types/database";
 
 const POST_PUBLIC_FIELDS =
-  "id, title, slug, excerpt, content, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count, is_featured";
+  "id, title, slug, excerpt, content, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count";
+
+function asPosts(rows: Record<string, unknown>[]): Post[] {
+  return rows.map((row) => ({
+    ...(row as unknown as Post),
+    is_featured: Boolean(row.is_featured),
+  }));
+}
+
+async function postsSupportFeatured(client: NonNullable<ReturnType<typeof createSupabaseClient>>): Promise<boolean> {
+  const { error } = await client.from("posts").select("is_featured").limit(1);
+  return !error;
+}
 
 async function attachRelations(
   posts: Post[],
@@ -51,15 +63,23 @@ async function attachRelations(
 export async function fetchFeaturedPosts(limit = 3): Promise<PostWithRelations[]> {
   const client = createSupabaseClient();
   if (!client) return [];
+  const hasFeatured = await postsSupportFeatured(client);
+  if (!hasFeatured) {
+    return fetchPublishedPosts({ limit });
+  }
+  const fields = `${POST_PUBLIC_FIELDS}, is_featured`;
   const { data, error } = await client
     .from("posts")
-    .select(POST_PUBLIC_FIELDS)
+    .select(fields)
     .eq("status", "published")
     .eq("is_featured", true)
     .order("published_at", { ascending: false })
     .limit(limit);
-  if (error) return [];
-  return attachRelations((data ?? []) as Post[]);
+  if (error) {
+    console.error("fetchFeaturedPosts", error.message);
+    return [];
+  }
+  return attachRelations(asPosts((data ?? []) as Record<string, unknown>[]));
 }
 
 export async function fetchPublishedPosts(options?: {
@@ -83,7 +103,7 @@ export async function fetchPublishedPosts(options?: {
     console.error("fetchPublishedPosts", error.message);
     return [];
   }
-  return attachRelations((data ?? []) as Post[]);
+  return attachRelations(asPosts((data ?? []) as Record<string, unknown>[]));
 }
 
 export async function fetchSetupIssue(): Promise<string | null> {
@@ -118,7 +138,7 @@ export async function fetchPostBySlug(slug: string): Promise<PostWithRelations |
     .eq("status", "published")
     .maybeSingle();
   if (error || !data) return null;
-  const [withRel] = await attachRelations([data as Post]);
+  const [withRel] = await attachRelations(asPosts([data as Record<string, unknown>]));
   return withRel ?? null;
 }
 

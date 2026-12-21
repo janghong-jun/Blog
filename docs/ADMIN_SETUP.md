@@ -9,6 +9,15 @@
 3. `003_storage.sql`
 4. `004_security_search_comments.sql`
 
+`001`~`003`만 적용한 경우, 아래만 실행해도 글 목록 오류(`is_featured`)가 해소됩니다.
+
+```sql
+ALTER TABLE public.posts
+  ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NULL DEFAULT FALSE;
+```
+
+주요 글·검색·댓글 보안까지 쓰려면 `004` 전체를 실행하는 것이 좋습니다.
+
 ## 2. Auth 사용자 생성
 
 1. Supabase Dashboard → **Authentication** → **Users** → 사용자 추가
