@@ -1,5 +1,6 @@
 -- Personal Blog & CMS — initial schema
 -- Run in Supabase SQL Editor or via CLI
+-- ⚠️ 한 번만 실행하세요. "relation already exists" 오류가 나면 이미 적용된 것입니다 → 002부터 실행하세요.
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 

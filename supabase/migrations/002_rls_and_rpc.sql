@@ -1,4 +1,5 @@
 -- RLS policies and RPC functions
+-- 정책은 DROP 후 재생성(재실행 가능). 004 적용 후에는 이 파일 전체 재실행 금지(RPC가 구버전으로 덮어씀).
 
 -- Helper: is current user admin?
 CREATE OR REPLACE FUNCTION public.is_admin()
@@ -26,36 +27,43 @@ ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comment_reports ENABLE ROW LEVEL SECURITY;
 
 -- profiles
+DROP POLICY IF EXISTS profiles_select_own ON public.profiles;
 CREATE POLICY profiles_select_own ON public.profiles
   FOR SELECT TO authenticated
   USING (id = auth.uid() OR public.is_admin());
 
+DROP POLICY IF EXISTS profiles_update_own ON public.profiles;
 CREATE POLICY profiles_update_own ON public.profiles
   FOR UPDATE TO authenticated
   USING (id = auth.uid())
   WITH CHECK (id = auth.uid());
 
 -- categories — public read, admin write
+DROP POLICY IF EXISTS categories_select_all ON public.categories;
 CREATE POLICY categories_select_all ON public.categories
   FOR SELECT TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS categories_admin_all ON public.categories;
 CREATE POLICY categories_admin_all ON public.categories
   FOR ALL TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 -- tags
+DROP POLICY IF EXISTS tags_select_all ON public.tags;
 CREATE POLICY tags_select_all ON public.tags
   FOR SELECT TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS tags_admin_all ON public.tags;
 CREATE POLICY tags_admin_all ON public.tags
   FOR ALL TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 -- posts — published visible to all; admin sees all
+DROP POLICY IF EXISTS posts_select_published ON public.posts;
 CREATE POLICY posts_select_published ON public.posts
   FOR SELECT TO anon, authenticated
   USING (
@@ -63,12 +71,14 @@ CREATE POLICY posts_select_published ON public.posts
     OR (auth.uid() IS NOT NULL AND public.is_admin())
   );
 
+DROP POLICY IF EXISTS posts_admin_all ON public.posts;
 CREATE POLICY posts_admin_all ON public.posts
   FOR ALL TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 -- post_tags
+DROP POLICY IF EXISTS post_tags_select ON public.post_tags;
 CREATE POLICY post_tags_select ON public.post_tags
   FOR SELECT TO anon, authenticated
   USING (
@@ -79,26 +89,31 @@ CREATE POLICY post_tags_select ON public.post_tags
     )
   );
 
+DROP POLICY IF EXISTS post_tags_admin ON public.post_tags;
 CREATE POLICY post_tags_admin ON public.post_tags
   FOR ALL TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
 -- comments — no direct anon access to table (use view + RPC)
+DROP POLICY IF EXISTS comments_admin_all ON public.comments;
 CREATE POLICY comments_admin_all ON public.comments
   FOR ALL TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
+DROP POLICY IF EXISTS comments_select_none_anon ON public.comments;
 CREATE POLICY comments_select_none_anon ON public.comments
   FOR SELECT TO anon
   USING (false);
 
 -- comment_reports — insert anon, admin read
+DROP POLICY IF EXISTS comment_reports_insert_anon ON public.comment_reports;
 CREATE POLICY comment_reports_insert_anon ON public.comment_reports
   FOR INSERT TO anon, authenticated
   WITH CHECK (true);
 
+DROP POLICY IF EXISTS comment_reports_admin ON public.comment_reports;
 CREATE POLICY comment_reports_admin ON public.comment_reports
   FOR SELECT TO authenticated
   USING (public.is_admin());

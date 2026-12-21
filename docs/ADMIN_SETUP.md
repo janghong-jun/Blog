@@ -1,13 +1,71 @@
 # 관리자 초기 설정
 
+## 0. 처음부터 다시 깔기 (스키마 전부 초기화)
+
+개발 중 꼬였을 때만 사용하세요. **글·댓글·카테고리 데이터는 복구되지 않습니다.** 로그인 계정(`auth.users`)은 그대로입니다.
+
+1. Supabase SQL Editor에서 **`000_reset_blog_schema.sql`** 실행
+2. 아래 **1번** 순서대로 `001` → `002` → `003` → `004` 실행
+3. 기존 관리자 계정에 프로필 다시 연결:
+
+```sql
+INSERT INTO public.profiles (id, display_name)
+SELECT id, COALESCE(email, id::text)
+FROM auth.users
+ON CONFLICT (id) DO NOTHING;
+
+UPDATE public.profiles
+SET is_admin = true
+WHERE id = '3ca428a2-b224-4a2a-aaee-7fa8a30ba94e';
+```
+
+Storage 이미지까지 비우려면 `000_reset_blog_schema.sql` 안의 `DELETE FROM storage.objects …` 주석을 해제한 뒤 reset을 실행합니다.
+
 ## 1. Supabase SQL 적용
 
 `supabase/migrations/` 폴더의 SQL을 **순서대로** Supabase SQL Editor에서 실행합니다.
 
-1. `001_initial_schema.sql`
+0. (선택) `000_reset_blog_schema.sql` — 위 **0번** 참고  
+1. `001_initial_schema.sql` — **빈 DB에서만** (테이블이 이미 있으면 건너뜀)
 2. `002_rls_and_rpc.sql`
 3. `003_storage.sql`
 4. `004_security_search_comments.sql`
+
+### `relation "profiles" already exists` 등이 뜰 때
+
+`001`을 **이미 실행한 상태**에서 같은 파일을 다시 돌리면 나는 정상적인 오류입니다. **001은 다시 실행하지 마세요.**
+
+아래로 어디까지 적용됐는지 확인한 뒤, **아직 안 한 파일부터** 이어서 실행합니다.
+
+```sql
+-- public 테이블 목록 (posts, categories 등이 보이면 001은 적용됨)
+SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename;
+
+-- RLS 사용 여부 (true면 002가 어느 정도 적용된 것)
+SELECT relname, relrowsecurity
+FROM pg_class
+JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
+WHERE nspname = 'public' AND relkind = 'r'
+ORDER BY relname;
+
+-- is_featured 컬럼 (없으면 004 또는 아래 ALTER 필요)
+SELECT column_name
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'posts' AND column_name = 'is_featured';
+```
+
+| 상황 | 할 일 |
+|------|--------|
+| `relation "profiles" already exists` | **001 완료** → 001 다시 실행하지 않음 |
+| `policy "profiles_select_own" already exists` | **002 완료** → 002 다시 실행하지 않음 |
+| `policy "blog_media_public_read" already exists` | **003 완료** → 003 다시 실행하지 않음 |
+| 위 오류가 **여러 개** 동시에 보임 | **001~003은 이미 끝난 상태** → **`004_security_search_comments.sql`만** 실행 |
+
+`002`·`003`은 최신 저장소 버전은 `DROP POLICY IF EXISTS` 후 재생성하므로 재실행해도 policy 오류는 나지 않습니다. 다만 **004 적용 후 `002` 전체를 다시 돌리면 RPC가 구버전으로 덮어써지므로** 004 이후에는 `002`를 재실행하지 마세요.
+
+| `is_featured` 없음 | `004` 전체 또는 아래 `ALTER` 한 줄 |
+
+`004`는 `IF NOT EXISTS` / `CREATE OR REPLACE` 위주라 **여러 번 실행해도 비교적 안전**합니다.
 
 `001`~`003`만 적용한 경우, 아래만 실행해도 글 목록 오류(`is_featured`)가 해소됩니다.
 

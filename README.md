@@ -36,7 +36,7 @@ http://localhost:3000 — `NEXT_PUBLIC_BASE_PATH`가 비어 있으면 루트에�
 2. [docs/BACKUP.md](./docs/BACKUP.md) — 백업·복구
 3. [docs/ARCHITECTURE_NOTES.md](./docs/ARCHITECTURE_NOTES.md) — 정적 배포 제약
 
-마이그레이션: `supabase/migrations/` (`001` → `004` 순서)
+마이그레이션: `supabase/migrations/` (`000` 초기화 선택 → `001` → `004` 순서, [ADMIN_SETUP](./docs/ADMIN_SETUP.md) 참고)
 
 공개 글의 상세 HTML은 빌드 시점에 생성됩니다. 글을 발행한 뒤 검색엔진용 페이지에 반영하려면 `main`을 푸시해 GitHub Actions를 다시 실행하세요.
 
