@@ -164,8 +164,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.create_guest_comment FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.create_guest_comment TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT) TO anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.update_guest_comment(
   p_comment_id UUID,

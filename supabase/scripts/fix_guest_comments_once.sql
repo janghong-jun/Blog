@@ -6,9 +6,21 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 ALTER TABLE public.comments
   ADD COLUMN IF NOT EXISTS is_private BOOLEAN NOT NULL DEFAULT FALSE;
 
-DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT);
-DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN);
-DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT);
+-- 이름만으로는 DROP/GRANT 불가할 수 있어 시그니처별로 전부 제거
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT pg_get_function_identity_arguments(p.oid) AS args
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname = 'create_guest_comment'
+  LOOP
+    EXECUTE format('DROP FUNCTION public.create_guest_comment(%s)', r.args);
+  END LOOP;
+END $$;
+
 DROP FUNCTION IF EXISTS public.post_allows_guest_comments(UUID);
 
 CREATE OR REPLACE FUNCTION public.create_guest_comment(

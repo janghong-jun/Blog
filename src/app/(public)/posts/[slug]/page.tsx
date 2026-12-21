@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TiptapStatic } from "@/components/editor/TiptapStatic";
+import { PostBody } from "@/components/blog/PostBody";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { PostViewTracker } from "@/components/blog/PostViewTracker";
 import {
@@ -111,7 +111,7 @@ export default async function PostDetailPage({ params }: PageProps) {
         ) : null}
       </header>
       <div className={styles.content}>
-        <TiptapStatic content={post.content} />
+        <PostBody content={post.content} />
       </div>
       {post.tags && post.tags.length > 0 ? (
         <ul className={styles.tags} aria-label="태그">

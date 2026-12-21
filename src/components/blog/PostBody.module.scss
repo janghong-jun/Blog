@@ -1,0 +1,19 @@
+.html {
+  :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+
+  :global(pre) {
+    overflow-x: auto;
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+}
+
+.empty {
+  color: var(--text-secondary);
+}

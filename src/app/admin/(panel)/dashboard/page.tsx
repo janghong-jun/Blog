@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminGuard } from "@/components/admin/AdminGuard";
+import admin from "@/components/admin/admin.module.scss";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils/slug";
 
@@ -59,32 +60,77 @@ function Dashboard() {
   }, []);
 
   return (
-    <div>
-      <h1>대시보드</h1>
-      <ul>
-        <li>전체 글 {stats.posts}</li>
-        <li>공개 {stats.published}</li>
-        <li>임시 저장 {stats.drafts}</li>
-        <li>댓글 {stats.comments}</li>
-        <li>승인 대기 {stats.pending}</li>
-      </ul>
-      <h2>최근 글</h2>
-      <ul>
-        {recentPosts.map((p) => (
-          <li key={p.id}>
-            <Link href={`/admin/posts/edit/?id=${p.id}`}>{p.title}</Link> ·{" "}
-            {formatDateTime(p.updated_at)}
-          </li>
-        ))}
-      </ul>
-      <h2>최근 댓글</h2>
-      <ul>
-        {recentComments.map((c) => (
-          <li key={c.id}>
-            {c.nickname}: {c.content.slice(0, 40)}… · {formatDateTime(c.created_at)}
-          </li>
-        ))}
-      </ul>
+    <div className={admin.page}>
+      <header className={admin.pageHeader}>
+        <div>
+          <h1 className={admin.pageTitle}>대시보드</h1>
+          <p className={admin.lead}>블로그 현황을 한눈에 봅니다.</p>
+        </div>
+        <Link href="/admin/posts/new/" className={admin.btnPrimary}>
+          새 글 쓰기
+        </Link>
+      </header>
+
+      <section className={`${admin.card} ${admin.cardGrid}`}>
+        <div>
+          <p className={admin.stat}>{stats.posts}</p>
+          <p className={admin.statLabel}>전체 글</p>
+        </div>
+        <div>
+          <p className={admin.stat}>{stats.published}</p>
+          <p className={admin.statLabel}>공개</p>
+        </div>
+        <div>
+          <p className={admin.stat}>{stats.drafts}</p>
+          <p className={admin.statLabel}>임시 저장</p>
+        </div>
+        <div>
+          <p className={admin.stat}>{stats.pending}</p>
+          <p className={admin.statLabel}>댓글 승인 대기</p>
+        </div>
+      </section>
+
+      <div className={admin.card}>
+        <h2 className={admin.pageTitle} style={{ fontSize: "1.125rem" }}>
+          최근 글
+        </h2>
+        <ul className={admin.linkList}>
+          {recentPosts.length === 0 ? (
+            <li className={admin.meta}>아직 글이 없습니다.</li>
+          ) : (
+            recentPosts.map((p) => (
+              <li key={p.id}>
+                <Link href={`/admin/posts/edit/?id=${p.id}`}>{p.title}</Link>
+                <span className={admin.meta}> · {formatDateTime(p.updated_at)}</span>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+
+      <div className={admin.card}>
+        <h2 className={admin.pageTitle} style={{ fontSize: "1.125rem" }}>
+          최근 댓글
+        </h2>
+        <ul className={admin.linkList}>
+          {recentComments.length === 0 ? (
+            <li className={admin.meta}>댓글이 없습니다.</li>
+          ) : (
+            recentComments.map((c) => (
+              <li key={c.id}>
+                <strong>{c.nickname}</strong>: {c.content.slice(0, 48)}
+                {c.content.length > 48 ? "…" : ""}
+                <span className={admin.meta}> · {formatDateTime(c.created_at)}</span>
+              </li>
+            ))
+          )}
+        </ul>
+        {stats.pending > 0 ? (
+          <p style={{ marginTop: "var(--space-4)" }}>
+            <Link href="/admin/comments/">승인 대기 {stats.pending}건 보기 →</Link>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

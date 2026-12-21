@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminGuard } from "@/components/admin/AdminGuard";
+import { useToast } from "@/components/admin/Toast";
+import admin from "@/components/admin/admin.module.scss";
 import { deletePost, fetchAdminPosts } from "@/features/posts/admin";
 import type { Post } from "@/types/database";
 import { formatDateTime } from "@/lib/utils/slug";
@@ -15,12 +17,26 @@ export default function AdminPostsPage() {
   );
 }
 
+function statusClass(status: Post["status"]) {
+  if (status === "published") return `${admin.badge} ${admin.badgePublished}`;
+  if (status === "draft") return `${admin.badge} ${admin.badgeDraft}`;
+  return admin.badge;
+}
+
 function PostsList() {
+  const { toast } = useToast();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | Post["status"]>("all");
 
-  const reload = () => fetchAdminPosts().then(setPosts);
+  const reload = async () => {
+    setLoading(true);
+    const data = await fetchAdminPosts();
+    setPosts(data);
+    setLoading(false);
+  };
+
   useEffect(() => {
     void reload();
   }, []);
@@ -32,59 +48,98 @@ function PostsList() {
   });
 
   return (
-    <div>
-      <header style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
-        <h1>글 관리</h1>
-        <Link href="/admin/posts/new/">새 글</Link>
+    <div className={admin.page}>
+      <header className={admin.pageHeader}>
+        <div>
+          <h1 className={admin.pageTitle}>글</h1>
+          <p className={admin.lead}>HTML 본문으로 작성 · 저장·발행 시 알림 표시</p>
+        </div>
+        <Link href="/admin/posts/new/" className={admin.btnPrimary}>
+          새 글
+        </Link>
       </header>
-      <div style={{ display: "flex", gap: "0.75rem", margin: "1rem 0" }}>
-        <label>
+
+      <div className={admin.toolbar}>
+        <label className={admin.field}>
           검색
-          <input value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input
+            className={admin.input}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="제목"
+          />
         </label>
-        <label>
+        <label className={admin.field}>
           상태
-          <select value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
+          <select
+            className={admin.select}
+            value={status}
+            onChange={(event) => setStatus(event.target.value as typeof status)}
+          >
             <option value="all">전체</option>
             <option value="published">공개</option>
             <option value="draft">임시 저장</option>
-            <option value="private">비공개</option>
           </select>
         </label>
       </div>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th align="left">제목</th>
-            <th>상태</th>
-            <th>수정</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {visible.map((post) => (
-            <tr key={post.id} style={{ borderTop: "1px solid var(--border)" }}>
-              <td>
-                <Link href={`/admin/posts/edit/?id=${post.id}`}>{post.title}</Link>
-              </td>
-              <td align="center">{post.status}</td>
-              <td align="center">{formatDateTime(post.updated_at)}</td>
-              <td>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm("삭제할까요?")) {
-                      void deletePost(post.id).then(reload);
-                    }
-                  }}
-                >
-                  삭제
-                </button>
-              </td>
+
+      <div className={admin.tableWrap}>
+        <table className={admin.table}>
+          <thead>
+            <tr>
+              <th>제목</th>
+              <th>상태</th>
+              <th>수정일</th>
+              <th aria-label="작업" />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={4} className={admin.meta}>
+                  불러오는 중…
+                </td>
+              </tr>
+            ) : visible.length === 0 ? (
+              <tr>
+                <td colSpan={4} className={admin.meta}>
+                  글이 없습니다.
+                </td>
+              </tr>
+            ) : (
+              visible.map((post) => (
+                <tr key={post.id}>
+                  <td>
+                    <Link href={`/admin/posts/edit/?id=${post.id}`}>{post.title}</Link>
+                  </td>
+                  <td>
+                    <span className={statusClass(post.status)}>{post.status}</span>
+                  </td>
+                  <td className={admin.meta}>{formatDateTime(post.updated_at)}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className={admin.btnDanger}
+                      onClick={() => {
+                        if (!window.confirm(`「${post.title}」을(를) 삭제할까요?`)) return;
+                        void deletePost(post.id).then((result) => {
+                          if (!result.ok) toast(result.error ?? "삭제 실패", "error");
+                          else {
+                            toast("삭제했습니다.", "success");
+                            void reload();
+                          }
+                        });
+                      }}
+                    >
+                      삭제
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

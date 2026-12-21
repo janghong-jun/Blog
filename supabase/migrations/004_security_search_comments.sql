@@ -149,8 +149,20 @@
   -- ---------------------------------------------------------------------------
   -- Guest comment RPC (rate limit, slug/id resolve, pgcrypto)
   -- ---------------------------------------------------------------------------
-  DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT);
-  DROP FUNCTION IF EXISTS public.create_guest_comment(UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN);
+  DO $drop_guest_comment$
+  DECLARE
+    r RECORD;
+  BEGIN
+    FOR r IN
+      SELECT pg_get_function_identity_arguments(p.oid) AS args
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public' AND p.proname = 'create_guest_comment'
+    LOOP
+      EXECUTE format('DROP FUNCTION public.create_guest_comment(%s)', r.args);
+    END LOOP;
+  END $drop_guest_comment$;
+
   DROP FUNCTION IF EXISTS public.post_allows_guest_comments(UUID);
 
   CREATE OR REPLACE FUNCTION public.create_guest_comment(
