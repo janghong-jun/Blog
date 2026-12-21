@@ -4,6 +4,7 @@ import {
   fetchCategoryBySlug,
 } from "@/features/categories/queries";
 import { CategoryPostsClient } from "@/components/blog/CategoryPostsClient";
+import { slugStaticParams } from "@/lib/static-params";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -11,8 +12,7 @@ interface PageProps {
 
 export async function generateStaticParams() {
   const categories = await fetchCategories();
-  if (categories.length === 0) return [{ slug: "_" }];
-  return categories.map((c) => ({ slug: c.slug }));
+  return slugStaticParams(categories.map((c) => c.slug));
 }
 
 export async function generateMetadata({ params }: PageProps) {

@@ -13,6 +13,7 @@ import {
 import { formatDate } from "@/lib/utils/slug";
 import { absoluteUrl } from "@/lib/paths";
 import { siteConfig } from "@/lib/env";
+import { slugStaticParams } from "@/lib/static-params";
 import styles from "./page.module.scss";
 
 interface PageProps {
@@ -21,8 +22,7 @@ interface PageProps {
 
 export async function generateStaticParams() {
   const slugs = await fetchPublishedSlugs();
-  if (slugs.length === 0) return [{ slug: "_" }];
-  return slugs.map((slug) => ({ slug }));
+  return slugStaticParams(slugs);
 }
 
 export async function generateMetadata({

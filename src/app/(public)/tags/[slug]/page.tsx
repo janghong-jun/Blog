@@ -1,5 +1,6 @@
 import { TagPostsClient } from "@/components/blog/TagPostsClient";
 import { createSupabaseClient } from "@/lib/supabase/client";
+import { slugStaticParams } from "@/lib/static-params";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -7,11 +8,9 @@ interface PageProps {
 
 export async function generateStaticParams() {
   const client = createSupabaseClient();
-  if (!client) return [];
+  if (!client) return slugStaticParams([]);
   const { data } = await client.from("tags").select("slug");
-  const slugs = (data ?? []).map((t) => t.slug);
-  if (slugs.length === 0) return [{ slug: "_" }];
-  return slugs.map((slug) => ({ slug }));
+  return slugStaticParams((data ?? []).map((t) => t.slug));
 }
 
 export async function generateMetadata({ params }: PageProps) {
