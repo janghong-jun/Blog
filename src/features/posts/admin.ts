@@ -84,7 +84,6 @@ export async function savePost(
   const payloadWithFeatured = { ...basePayload, is_featured: form.is_featured };
 
   let postId: string | undefined = form.id;
-  let updatedAt: string | undefined;
 
   async function write(row: typeof basePayload | typeof payloadWithFeatured) {
     if (postId) {
@@ -108,7 +107,7 @@ export async function savePost(
     };
   }
   postId = data.id;
-  updatedAt = data.updated_at;
+  const updatedAt = data.updated_at;
 
   const tagIds = await upsertTags(form.tagNames);
   if (!postId) return { ok: false, error: "post id missing" };
