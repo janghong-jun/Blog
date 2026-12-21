@@ -42,7 +42,15 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-        run: pnpm build
+        run: |
+          if [ -z "$NEXT_PUBLIC_BASE_PATH" ]; then
+            export NEXT_PUBLIC_BASE_PATH=/Blog
+          fi
+          if [ -z "$NEXT_PUBLIC_SITE_URL" ]; then
+            export NEXT_PUBLIC_SITE_URL=https://janghong-jun.github.io
+          fi
+          pnpm build
+          test -f out/.nojekyll || touch out/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

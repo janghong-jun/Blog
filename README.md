@@ -48,6 +48,8 @@ http://localhost:3000 — `NEXT_PUBLIC_BASE_PATH`가 비어 있으면 루트에�
 
 프로젝트 사이트인 경우 `NEXT_PUBLIC_BASE_PATH`를 `/저장소이름`과 일치시킵니다.
 
+배포 URL은 `https://<user>.github.io/<저장소이름>/` 입니다. 전역 루트(`github.io`만)가 아닙니다. 해시 라우터는 사용하지 않습니다. CSS/JS 404 시 [ADMIN_SETUP](./docs/ADMIN_SETUP.md) GitHub Pages 절을 보세요.
+
 ## 프로젝트 구조
 
 ```

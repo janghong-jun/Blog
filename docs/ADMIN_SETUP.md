@@ -109,6 +109,23 @@ UUID는 Authentication → Users에서 확인합니다.
 
 Repository **Settings → Pages → Build and deployment → GitHub Actions**를 선택합니다.
 
+### 접속 URL (프로젝트 Pages)
+
+반드시 **저장소 이름이 포함된 주소**로 엽니다.
+
+- ✅ `https://janghong-jun.github.io/Blog/` (끝 슬래시 권장)
+- ❌ `https://janghong-jun.github.io/` 만 열면 이 사이트는 404
+
+**해시(`/#/posts`) 라우팅은 쓰지 않습니다.** Next 정적 export + `basePath`로 일반 경로(`/Blog/posts/`)를 사용합니다.
+
+### JS·CSS가 전부 404일 때
+
+1. **Repository Variables**에 `NEXT_PUBLIC_BASE_PATH` = `/Blog` (앞뒤 공백 없음)
+2. 빌드 후 `out/.nojekyll` 존재 (프로젝트 `public/.nojekyll` — Jekyll이 `_next` 폴더를 무시하지 않게 함)
+3. Actions를 다시 실행해 재배포
+
+브라우저 개발자 도구 Network에서 실패 URL이 `…/Blog/_next/…` 인지 `…/_next/…` 인지 확인하세요. 후자면 **빌드 때 basePath가 비어 있는 것**입니다.
+
 Variables 예시:
 
 - `NEXT_PUBLIC_BASE_PATH`: `/Blog`
