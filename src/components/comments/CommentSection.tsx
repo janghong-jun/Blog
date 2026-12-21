@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CommentPublic } from "@/types/database";
 import {
   createGuestComment,
-  deleteGuestComment,
   fetchApprovedComments,
   reportComment,
   resolvePublishedPostId,
@@ -113,7 +112,8 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
     setContent("");
     setPassword("");
     setParentId(null);
-    setMessage("댓글이 접수되었습니다. 관리자 승인 후 공개됩니다.");
+    setMessage("댓글이 등록되었습니다.");
+    await load();
   }
 
   return (
@@ -132,9 +132,10 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
           </p>
         ) : null}
         <div className={styles.row}>
-          <label>
+          <label className={styles.field}>
             <span>닉네임</span>
             <input
+              className={styles.input}
               required
               minLength={2}
               maxLength={30}
@@ -143,9 +144,10 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
               autoComplete="nickname"
             />
           </label>
-          <label>
+          <label className={styles.field}>
             <span>비밀번호</span>
             <input
+              className={styles.input}
               type="password"
               required
               minLength={4}
@@ -156,17 +158,18 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
             />
           </label>
         </div>
-        <label className={styles.private}>
+        <label className={`${styles.field} ${styles.private}`}>
           <input
             type="checkbox"
             checked={isPrivate}
             onChange={(event) => setIsPrivate(event.target.checked)}
           />
-          비공개 댓글 (관리자에게만 보입니다)
+          <span>비공개 댓글 (관리자에게만 보입니다)</span>
         </label>
-        <label>
+        <label className={styles.field}>
           <span>내용</span>
           <textarea
+            className={styles.textarea}
             required
             maxLength={5000}
             rows={4}
@@ -184,7 +187,9 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
             {message}
           </p>
         ) : null}
-        <button type="submit">등록</button>
+        <button type="submit" className={styles.submitBtn}>
+          등록
+        </button>
       </form>
 
       {loading ? (
@@ -231,7 +236,7 @@ function CommentItem({
     }
     setEditing(false);
     setPw("");
-    setFeedback("수정되었습니다. 다시 승인 대기 중입니다.");
+    setFeedback("수정되었습니다.");
     onChanged();
   }
 
@@ -243,35 +248,49 @@ function CommentItem({
   }
 
   return (
-    <li className={styles.item} style={{ marginLeft: depth ? "1.5rem" : 0 }}>
-      <article>
+    <li className={styles.item}>
+      <article className={styles.commentCard}>
         <header className={styles.commentMeta}>
           <strong>
             {node.nickname}
-            {node.is_admin ? (
-              <span className={styles.badge}> 관리자</span>
-            ) : null}
+            {node.is_admin ? <span className={styles.badge}> 관리자</span> : null}
           </strong>
           <time dateTime={node.created_at}>{formatDateTime(node.created_at)}</time>
         </header>
         {editing ? (
           <div className={styles.editBox}>
-            <textarea
-              value={editContent}
-              onChange={(e) => setEditContent(e.target.value)}
-              rows={3}
-            />
-            <input
-              type="password"
-              placeholder="비밀번호"
-              value={pw}
-              onChange={(e) => setPw(e.target.value)}
-            />
-            <div className={styles.actions}>
-              <button type="button" onClick={saveEdit}>
+            <label className={styles.field}>
+              <span>수정 내용</span>
+              <textarea
+                className={styles.textarea}
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                rows={4}
+              />
+            </label>
+            <label className={styles.field}>
+              <span>비밀번호 확인</span>
+              <input
+                className={styles.input}
+                type="password"
+                autoComplete="current-password"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+              />
+            </label>
+            <div className={styles.editActions}>
+              <button type="button" className={styles.smallBtnPrimary} onClick={() => void saveEdit()}>
                 저장
               </button>
-              <button type="button" onClick={() => setEditing(false)}>
+              <button
+                type="button"
+                className={styles.smallBtn}
+                onClick={() => {
+                  setEditing(false);
+                  setPw("");
+                  setEditContent(node.content);
+                }}
+              >
                 취소
               </button>
             </div>
@@ -279,40 +298,25 @@ function CommentItem({
         ) : (
           <p className={styles.commentBody}>{node.content}</p>
         )}
-        <div className={styles.actions}>
-          <button type="button" onClick={() => onReply(node.id)}>
-            답글
-          </button>
-          {!node.is_admin ? (
-            <>
-              <button type="button" onClick={() => setEditing(true)}>
+        {!editing ? (
+          <div className={styles.actions}>
+            <button type="button" className={styles.actionBtn} onClick={() => onReply(node.id)}>
+              답글
+            </button>
+            {!node.is_admin ? (
+              <button type="button" className={styles.actionBtn} onClick={() => setEditing(true)}>
                 수정
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const p = window.prompt("삭제하려면 비밀번호를 입력하세요.");
-                  if (p) {
-                    setPw(p);
-                    void deleteGuestComment(node.id, p).then((res) => {
-                      if (res.ok) onChanged();
-                      else setFeedback(res.message ?? "삭제 실패");
-                    });
-                  }
-                }}
-              >
-                삭제
-              </button>
-            </>
-          ) : null}
-          <button type="button" onClick={report}>
-            신고
-          </button>
-        </div>
-        {feedback ? <p className={styles.muted}>{feedback}</p> : null}
+            ) : null}
+            <button type="button" className={styles.actionBtn} onClick={() => void report()}>
+              신고
+            </button>
+          </div>
+        ) : null}
+        {feedback ? <p className={styles.feedback}>{feedback}</p> : null}
       </article>
       {node.children.length > 0 ? (
-        <ul>
+        <ul className={`${styles.childList} ${styles.nested}`}>
           {node.children.map((child) => (
             <CommentItem
               key={child.id}

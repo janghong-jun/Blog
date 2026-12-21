@@ -1,19 +1,36 @@
+@use "@/styles/mixins" as *;
+
+.title {
+  @include heading;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  margin: 0 0 var(--space-3);
+}
+
 .lead {
   color: var(--text-secondary);
+  margin: 0 0 var(--space-6);
 }
 
 .list {
   list-style: none;
   padding: 0;
-  margin: var(--space-6) 0 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 
   li {
-    border-bottom: 1px solid var(--border);
+    @include card-surface;
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+      box-shadow: var(--shadow-md);
+    }
   }
 
   a {
     display: block;
-    padding: var(--space-4) 0;
+    padding: var(--space-5);
     text-decoration: none;
     color: inherit;
   }
@@ -21,7 +38,9 @@
 
 .name {
   display: block;
-  font-weight: 500;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
 }
 
 .desc {
@@ -29,4 +48,5 @@
   font-size: 0.9375rem;
   color: var(--text-secondary);
   margin-top: var(--space-2);
+  line-height: 1.55;
 }

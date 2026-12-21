@@ -1,32 +1,45 @@
+@use "@/styles/mixins" as *;
+
 .wrap {
   margin-top: var(--space-8);
 
   h2 {
-    font-size: 1.125rem;
-    margin-bottom: var(--space-4);
+    @include heading;
+    font-size: 1.375rem;
+    margin-bottom: var(--space-5);
   }
 
   ul {
     list-style: none;
     padding: 0;
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
   }
 
   li {
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--border);
+    @include card-surface;
+    padding: var(--space-4) var(--space-5);
   }
 }
 
 .excerpt {
   margin: 0 0 var(--space-2);
   font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-primary);
 }
 
 .meta {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+
+  a {
+    font-weight: 500;
+  }
 }

@@ -19,17 +19,17 @@ export function PostsPagination({
   return (
     <nav className={styles.nav} aria-label="페이지네이션">
       {page > 1 ? (
-        <button type="button" onClick={() => onPageChange?.(page - 1)}>
+        <button type="button" className={styles.btn} onClick={() => onPageChange?.(page - 1)}>
           이전
         </button>
       ) : (
         <span />
       )}
-      <span>
+      <span className={styles.pageInfo}>
         {page} / {totalPages}
       </span>
       {page < totalPages ? (
-        <button type="button" onClick={() => onPageChange?.(page + 1)}>
+        <button type="button" className={styles.btn} onClick={() => onPageChange?.(page + 1)}>
           다음
         </button>
       ) : (

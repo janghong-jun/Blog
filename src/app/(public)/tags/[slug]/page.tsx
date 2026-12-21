@@ -1,6 +1,7 @@
 import { TagPostsClient } from "@/components/blog/TagPostsClient";
 import { createSupabaseClient } from "@/lib/supabase/client";
 import { slugStaticParams } from "@/lib/static-params";
+import styles from "./page.module.scss";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -21,8 +22,9 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function TagPage({ params }: PageProps) {
   const { slug } = await params;
   return (
-    <div>
-      <h1>#{slug}</h1>
+    <div className={styles.page}>
+      <h1 className={styles.title}>#{slug}</h1>
+      <p className={styles.lead}>이 태그가 붙은 글입니다.</p>
       <TagPostsClient tagSlug={slug} />
     </div>
   );

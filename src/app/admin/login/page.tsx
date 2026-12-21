@@ -40,45 +40,62 @@ function LoginForm() {
 
   return (
     <div className={styles.page}>
-      <h1>관리자 로그인</h1>
-      {!configured ? (
-        <p role="status">Supabase 환경 변수를 설정해 주세요.</p>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <label>
-            이메일
-            <input
-              type="email"
-              autoComplete="username"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-          {resetMode ? null : (
-            <label>
-              비밀번호
+      <div className={styles.card}>
+        <h1 className={styles.title}>관리자 로그인</h1>
+        <p className={styles.sub}>발행·댓글·카테고리를 관리합니다.</p>
+        {!configured ? (
+          <p className={styles.notice} role="status">
+            Supabase 환경 변수를 설정해 주세요.
+          </p>
+        ) : (
+          <form className={styles.form} onSubmit={handleSubmit}>
+            <label className={styles.label}>
+              이메일
               <input
-                type="password"
-                autoComplete="current-password"
+                className={styles.input}
+                type="email"
+                autoComplete="username"
                 required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </label>
-          )}
-          {error ? (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          ) : null}
-          {notice ? <p role="status">{notice}</p> : null}
-          <button type="submit">{resetMode ? "재설정 메일 보내기" : "로그인"}</button>
-          <button type="button" onClick={() => setResetMode((value) => !value)}>
-            {resetMode ? "로그인으로" : "비밀번호 재설정"}
-          </button>
-        </form>
-      )}
+            {resetMode ? null : (
+              <label className={styles.label}>
+                비밀번호
+                <input
+                  className={styles.input}
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+            )}
+            {error ? (
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
+            ) : null}
+            {notice ? (
+              <p className={styles.notice} role="status">
+                {notice}
+              </p>
+            ) : null}
+            <button className={styles.submit} type="submit">
+              {resetMode ? "재설정 메일 보내기" : "로그인"}
+            </button>
+            <button
+              className={styles.textBtn}
+              type="button"
+              onClick={() => setResetMode((value) => !value)}
+            >
+              {resetMode ? "로그인으로" : "비밀번호 재설정"}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

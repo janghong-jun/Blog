@@ -120,7 +120,7 @@ BEGIN
     trim(p_nickname),
     extensions.crypt(p_password, extensions.gen_salt('bf')),
     trim(p_content),
-    'pending',
+    'approved',
     COALESCE(p_is_private, FALSE)
   )
   RETURNING id INTO v_id;
@@ -128,6 +128,39 @@ BEGIN
   RETURN v_id;
 END;
 $$;
+
+CREATE OR REPLACE FUNCTION public.update_guest_comment(
+  p_comment_id UUID,
+  p_password TEXT,
+  p_content TEXT
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+SET row_security = off
+AS $$
+DECLARE
+  v_count INT;
+BEGIN
+  IF length(trim(p_content)) < 1 OR length(p_content) > 5000 THEN
+    RAISE EXCEPTION 'invalid content';
+  END IF;
+
+  UPDATE public.comments
+  SET content = trim(p_content), updated_at = now()
+  WHERE id = p_comment_id
+    AND is_admin = FALSE
+    AND status IN ('approved', 'pending')
+    AND password_hash = extensions.crypt(p_password, password_hash);
+
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count > 0;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.delete_guest_comment(UUID, TEXT) FROM anon;
+GRANT EXECUTE ON FUNCTION public.delete_guest_comment(UUID, TEXT) TO authenticated;
 
 REVOKE ALL ON FUNCTION public.create_guest_comment(
   UUID, UUID, TEXT, TEXT, TEXT, BOOLEAN, TEXT

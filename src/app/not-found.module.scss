@@ -1,0 +1,47 @@
+@use "@/styles/mixins" as *;
+
+.wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--bg);
+}
+
+.card {
+  max-width: 28rem;
+  width: 100%;
+  padding: var(--space-7) var(--space-6);
+  text-align: center;
+  @include card-surface;
+}
+
+.title {
+  @include heading;
+  font-size: 1.5rem;
+  margin: 0 0 var(--space-3);
+}
+
+.desc {
+  margin: 0 0 var(--space-6);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.625rem 1.25rem;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent) !important;
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+
+  &:hover {
+    filter: brightness(1.05);
+    color: var(--on-accent) !important;
+  }
+}

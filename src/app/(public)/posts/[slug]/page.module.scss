@@ -1,55 +1,91 @@
+@use "@/styles/mixins" as *;
+
 .article {
   max-width: var(--max-content);
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border);
 }
 
 .header h1 {
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  @include heading;
+  font-size: clamp(1.875rem, 4.5vw, 2.5rem);
+  margin: var(--space-3) 0 var(--space-4);
   line-height: 1.2;
-  margin: var(--space-3) 0;
 }
 
 .category {
-  font-size: 0.8125rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   text-decoration: none;
   color: var(--accent);
+  padding: 0.25rem 0.625rem;
+  background: var(--accent-muted);
+  border-radius: var(--radius-full);
 }
 
 .meta {
-  color: var(--text-secondary);
-  font-size: 0.9375rem;
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
 }
 
 .hero {
   width: 100%;
-  border-radius: var(--radius-md);
-  margin: var(--space-5) 0;
+  border-radius: var(--radius-lg);
+  margin: var(--space-5) 0 0;
+  border: 1px solid var(--border-subtle);
 }
 
 .content {
-  margin: var(--space-6) 0;
+  margin: var(--space-7) 0;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
   list-style: none;
   padding: 0;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+
+  a {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    background: var(--border-subtle);
+    color: var(--text-secondary);
+    font-weight: 500;
+
+    &:hover {
+      background: var(--accent-muted);
+      color: var(--accent);
+    }
+  }
 }
 
 .adjacent {
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
-  margin: var(--space-7) 0;
+  margin: var(--space-8) 0;
+  padding: var(--space-5);
+  @include card-surface;
   font-size: 0.9375rem;
 
   a {
     text-decoration: none;
+    font-weight: 600;
+    color: var(--text-primary);
     max-width: 45%;
+
+    &:hover {
+      color: var(--accent);
+    }
   }
 
   .next {
@@ -60,13 +96,36 @@
 
 .related {
   margin-bottom: var(--space-6);
+  padding: var(--space-5);
+  @include card-surface;
 
   h2 {
+    @include heading;
     font-size: 1rem;
+    margin-bottom: var(--space-4);
   }
 
   ul {
     list-style: none;
     padding: 0;
+    margin: 0;
+
+    li {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border-subtle);
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    a {
+      font-weight: 500;
+      color: var(--text-primary);
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
   }
 }

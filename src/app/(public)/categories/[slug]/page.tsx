@@ -5,6 +5,7 @@ import {
 } from "@/features/categories/queries";
 import { CategoryPostsClient } from "@/components/blog/CategoryPostsClient";
 import { slugStaticParams } from "@/lib/static-params";
+import styles from "./page.module.scss";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -28,10 +29,10 @@ export default async function CategoryPage({ params }: PageProps) {
   if (!category) notFound();
 
   return (
-    <div>
-      <h1>{category.name}</h1>
+    <div className={styles.page}>
+      <h1 className={styles.title}>{category.name}</h1>
       {category.description ? (
-        <p style={{ color: "var(--text-secondary)" }}>{category.description}</p>
+        <p className={styles.lead}>{category.description}</p>
       ) : null}
       <CategoryPostsClient categoryId={category.id} />
     </div>

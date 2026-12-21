@@ -156,7 +156,7 @@ BEGIN
     trim(p_nickname),
     extensions.crypt(p_password, extensions.gen_salt('bf')),
     trim(p_content),
-    'pending'
+    'approved'
   )
   RETURNING id INTO v_id;
 
@@ -185,7 +185,7 @@ BEGIN
   END IF;
 
   UPDATE public.comments
-  SET content = trim(p_content), status = 'pending', updated_at = now()
+  SET content = trim(p_content), updated_at = now()
   WHERE id = p_comment_id
     AND is_admin = FALSE
     AND status IN ('approved', 'pending')
@@ -223,7 +223,7 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.delete_guest_comment FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.delete_guest_comment TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.delete_guest_comment TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.increment_post_view(p_post_id UUID)
 RETURNS VOID

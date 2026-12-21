@@ -39,7 +39,7 @@ function CommentsAdmin() {
   const { toast } = useToast();
   const [rows, setRows] = useState<AdminComment[]>([]);
   const [reports, setReports] = useState<ReportRow[]>([]);
-  const [filter, setFilter] = useState<CommentStatus | "all">("pending");
+  const [filter, setFilter] = useState<CommentStatus | "all">("all");
   const [reply, setReply] = useState<Record<string, string>>({});
 
   const load = async () => {
@@ -98,7 +98,7 @@ function CommentsAdmin() {
       <header className={admin.pageHeader}>
         <div>
           <h1 className={admin.pageTitle}>댓글</h1>
-          <p className={admin.lead}>승인·반려 후 방문자에게 표시됩니다.</p>
+          <p className={admin.lead}>방문자 댓글은 즉시 공개됩니다. 숨김·삭제는 관리자만 할 수 있습니다.</p>
         </div>
       </header>
 
@@ -153,12 +153,15 @@ function CommentsAdmin() {
                 </p>
                 <p style={{ margin: "0 0 var(--space-3)" }}>{row.content}</p>
                 <div className={admin.actions}>
-                  <button type="button" className={admin.btnPrimary} onClick={() => void setStatus(row.id, "approved")}>
-                    승인
-                  </button>
-                  <button type="button" className={admin.btn} onClick={() => void setStatus(row.id, "rejected")}>
-                    반려
-                  </button>
+                  {row.status !== "approved" ? (
+                    <button
+                      type="button"
+                      className={admin.btn}
+                      onClick={() => void setStatus(row.id, "approved")}
+                    >
+                      다시 공개
+                    </button>
+                  ) : null}
                   <button type="button" className={admin.btn} onClick={() => void setStatus(row.id, "hidden")}>
                     숨김
                   </button>

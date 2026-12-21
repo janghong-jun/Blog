@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import "@/styles/public.scss";
 import styles from "./layout.module.scss";
 
 export default function PublicLayout({

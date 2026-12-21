@@ -38,6 +38,8 @@ Storage 이미지까지 비우려면 `000_reset_blog_schema.sql` 안의 `DELETE 
 - **`supabase/scripts/fix_guest_comments_once.sql`** 한 파일만 실행, 또는  
 - 이미 `004`를 썼다면 **`004_security_search_comments.sql`만 다시 실행** (게스트 댓글 RPC 부분이 최신이면 충분)
 
+**댓글을 승인 없이 바로 공개**하도록 바꾼 뒤 DB가 예전(`pending`)이면, 추가로 **`supabase/scripts/comments_auto_approve.sql`** 을 SQL Editor에서 한 번 실행하세요.
+
 그다음 브라우저에서 글 페이지 새로고침.
 
 ### `relation "profiles" already exists` 등이 뜰 때

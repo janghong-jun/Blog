@@ -1,0 +1,14 @@
+@use "@/styles/archive-page" as archive;
+
+.page {
+  @include archive.page;
+}
+
+.title {
+  @include archive.title;
+}
+
+.lead {
+  @include archive.lead;
+  margin-bottom: var(--space-5);
+}

@@ -49,6 +49,9 @@ export function SiteHeader() {
             })}
           </ul>
         </nav>
+        <Link href="/admin/login/" className={styles.adminLink}>
+          관리자
+        </Link>
         <button
           type="button"
           className={styles.themeToggle}

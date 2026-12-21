@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { slugify } from "@/lib/utils/slug";
 import { postViewHref, withBasePath } from "@/lib/paths";
 import {
@@ -45,6 +46,7 @@ const emptyForm = (): PostFormState => ({
 });
 
 export function PostEditor({ postId }: PostEditorProps) {
+  const router = useRouter();
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState<PostFormState>(emptyForm());
@@ -137,16 +139,17 @@ export function PostEditor({ postId }: PostEditorProps) {
         status: payload.status,
         published_at: payload.published_at,
       }));
+      if (payload.status === "published") {
+        toast("글을 발행했습니다.", "success");
+        router.push("/admin/posts/");
+        return;
+      }
       if (result.id && !postId) {
         window.history.replaceState(null, "", withBasePath(`/admin/posts/edit/?id=${result.id}`));
       }
-      if (payload.status === "published") {
-        toast("글을 발행했습니다. 공개 링크에서 확인하세요.", "success");
-      } else {
-        toast("저장했습니다.", "success");
-      }
+      toast("저장했습니다.", "success");
     },
-    [form, postId, toast],
+    [form, postId, router, toast],
   );
 
   useEffect(() => {

@@ -1,9 +1,13 @@
+@use "@/styles/archive-page" as archive;
+
+.page {
+  @include archive.page;
+}
+
 .header h1 {
-  font-size: 2rem;
-  margin: 0 0 var(--space-3);
+  @include archive.title;
 }
 
 .lead {
-  color: var(--text-secondary);
-  margin: 0 0 var(--space-6);
+  @include archive.lead;
 }

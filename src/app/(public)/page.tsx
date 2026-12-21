@@ -25,11 +25,14 @@ export default async function HomePage() {
         <p className={styles.kicker}>Editorial · Tech</p>
         <h1 id="intro-heading">{siteConfig.name}</h1>
         <p className={styles.lead}>{siteConfig.description}</p>
-        <p className={styles.actions}>
-          <Link href="/posts/">글 모아보기</Link>
-          <span aria-hidden="true"> · </span>
-          <Link href="/search/">검색</Link>
-        </p>
+        <div className={styles.actions}>
+          <Link className={styles.primaryCta} href="/posts/">
+            글 모아보기
+          </Link>
+          <Link className={styles.secondaryCta} href="/search/">
+            검색
+          </Link>
+        </div>
         {setupIssue ? (
           <p className={styles.notice} role="status">
             {setupIssue}

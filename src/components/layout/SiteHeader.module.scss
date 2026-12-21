@@ -1,24 +1,28 @@
 @use "@/styles/mixins" as *;
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 .inner {
   max-width: var(--max-wide);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-5);
+  padding: 0 var(--space-5);
+  min-height: var(--header-height);
   display: flex;
   align-items: center;
   gap: var(--space-5);
-  flex-wrap: wrap;
 }
 
 .logo {
-  font-weight: 600;
+  font-weight: 800;
   font-size: 1.125rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   color: var(--text-primary);
   text-decoration: none;
 
@@ -27,38 +31,75 @@
   }
 }
 
-.nav ul {
-  display: flex;
-  gap: var(--space-4);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  flex-wrap: wrap;
+.nav {
+  flex: 1;
+
+  ul {
+    display: flex;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
 
   a {
+    display: inline-block;
+    padding: var(--space-2) var(--space-3);
     color: var(--text-secondary);
     text-decoration: none;
     font-size: 0.9375rem;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s ease, color 0.15s ease;
 
     &:hover {
       color: var(--text-primary);
+      background: var(--border-subtle);
     }
   }
 
   .active {
-    color: var(--text-primary);
-    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-muted);
+    font-weight: 600;
+  }
+}
+
+.adminLink {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 }
 
 .themeToggle {
-  margin-left: auto;
+  flex-shrink: 0;
   border: 1px solid var(--border);
-  background: transparent;
+  background: var(--surface);
   color: var(--text-secondary);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
   cursor: pointer;
   @include focus-visible;
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }

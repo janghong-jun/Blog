@@ -6,6 +6,7 @@ import Link from "next/link";
 import { PostArticle } from "@/components/blog/PostArticle";
 import { fetchPublishedPostBySlugClient } from "@/features/posts/client-queries";
 import type { PostWithRelations } from "@/types/database";
+import styles from "./PostViewClient.module.scss";
 
 export function PostViewClient() {
   const searchParams = useSearchParams();
@@ -42,19 +43,19 @@ export function PostViewClient() {
   }, [slug]);
 
   if (loading) {
-    return <p style={{ color: "var(--text-secondary)" }}>글을 불러오는 중…</p>;
+    return <p className={styles.muted}>글을 불러오는 중…</p>;
   }
 
   if (error || !post) {
     return (
-      <div>
+      <div className={styles.errorBox}>
         <h1>글을 표시할 수 없음</h1>
         <p role="alert">{error}</p>
         <p>
           <Link href="/posts/">글 목록</Link>
         </p>
         {slug ? (
-          <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
+          <p className={styles.slugHint}>
             slug: <code>{slug}</code>
           </p>
         ) : null}
