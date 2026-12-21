@@ -1,0 +1,32 @@
+.lead {
+  color: var(--text-secondary);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-6) 0 0;
+
+  li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  a {
+    display: block;
+    padding: var(--space-4) 0;
+    text-decoration: none;
+    color: inherit;
+  }
+}
+
+.name {
+  display: block;
+  font-weight: 500;
+}
+
+.desc {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  margin-top: var(--space-2);
+}

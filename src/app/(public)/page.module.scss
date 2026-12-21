@@ -1,0 +1,79 @@
+@use "@/styles/mixins" as *;
+
+.home {
+  max-width: var(--max-content);
+}
+
+.hero {
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.kicker {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero h1 {
+  @include heading;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  margin: 0 0 var(--space-4);
+}
+
+.lead {
+  @include text-body;
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-4);
+  max-width: 36rem;
+}
+
+.actions {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.notice {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.sectionTitle {
+  @include heading;
+  font-size: 1.125rem;
+  margin: var(--space-7) 0 var(--space-4);
+}
+
+.list {
+  max-width: var(--max-wide);
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  a {
+    display: inline-block;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
+}

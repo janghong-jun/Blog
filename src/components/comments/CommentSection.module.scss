@@ -1,0 +1,132 @@
+.section {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  max-width: var(--max-content);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  input,
+  textarea {
+    font: inherit;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-primary);
+  }
+
+  .private {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  button[type="submit"] {
+    align-self: flex-start;
+    padding: var(--space-3) var(--space-5);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 500;
+    cursor: pointer;
+  }
+}
+
+.row {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 480px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.commentMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-2);
+
+  time {
+    color: var(--text-secondary);
+  }
+}
+
+.badge {
+  font-weight: normal;
+  color: var(--accent);
+  font-size: 0.75rem;
+}
+
+.commentBody {
+  margin: 0 0 var(--space-3);
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+
+  button {
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-decoration: underline;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+}
+
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+.error {
+  color: var(--error);
+  margin: 0;
+}
+
+.success {
+  color: var(--success);
+  margin: 0;
+}
+
+.replyHint button {
+  border: none;
+  background: none;
+  color: var(--link);
+  cursor: pointer;
+}

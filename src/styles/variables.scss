@@ -1,0 +1,68 @@
+:root {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Source Code Pro", Menlo,
+    monospace;
+
+  --max-content: 42rem;
+  --max-wide: 68rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #5c5c5c;
+  --border: #e4e2de;
+  --accent: #2d4a3e;
+  --link: #1e5a8a;
+  --success: #2d6a4f;
+  --warning: #b8860b;
+  --error: #b42318;
+  --focus-ring: #1e5a8a;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #111110;
+  --surface: #1a1a18;
+  --text-primary: #f2f0eb;
+  --text-secondary: #a8a6a0;
+  --border: #2e2e2b;
+  --accent: #8fbc9f;
+  --link: #7eb8e0;
+  --success: #6bcf9a;
+  --warning: #e8c547;
+  --error: #f08080;
+  --focus-ring: #7eb8e0;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110;
+    --surface: #1a1a18;
+    --text-primary: #f2f0eb;
+    --text-secondary: #a8a6a0;
+    --border: #2e2e2b;
+    --accent: #8fbc9f;
+    --link: #7eb8e0;
+    --success: #6bcf9a;
+    --warning: #e8c547;
+    --error: #f08080;
+    --focus-ring: #7eb8e0;
+    color-scheme: dark;
+  }
+}

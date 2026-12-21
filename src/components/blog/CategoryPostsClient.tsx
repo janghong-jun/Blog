@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import type { PostWithRelations } from "@/types/database";
+import { PostCard } from "@/components/blog/PostCard";
+
+export function CategoryPostsClient({ categoryId }: { categoryId: string }) {
+  const [posts, setPosts] = useState<PostWithRelations[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const client = getSupabaseBrowserClient();
+    if (!client) {
+      setLoading(false);
+      return;
+    }
+    client
+      .from("posts")
+      .select(
+        "id, title, slug, excerpt, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count",
+      )
+      .eq("category_id", categoryId)
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .then(({ data }) => {
+        setPosts((data ?? []) as PostWithRelations[]);
+        setLoading(false);
+      });
+  }, [categoryId]);
+
+  if (loading) return <p>불러오는 중…</p>;
+  if (posts.length === 0) return <p>이 카테고리에 공개된 글이 없습니다.</p>;
+
+  return (
+    <div>
+      {posts.map((post) => (
+        <PostCard key={post.id} post={post} />
+      ))}
+    </div>
+  );
+}

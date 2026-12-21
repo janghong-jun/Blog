@@ -1,0 +1,56 @@
+.shell {
+  display: grid;
+  min-height: 100vh;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 14rem 1fr;
+  }
+}
+
+.aside {
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  padding: var(--space-5);
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0;
+  }
+
+  a {
+    display: block;
+    padding: var(--space-2) 0;
+    text-decoration: none;
+    color: var(--text-secondary);
+
+    &[aria-current="page"] {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+  }
+}
+
+.brand {
+  font-weight: 600;
+  margin: 0;
+}
+
+.logout,
+.back {
+  font-size: 0.875rem;
+}
+
+.logout {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--error);
+  cursor: pointer;
+  margin-bottom: var(--space-4);
+}
+
+.content {
+  padding: var(--space-6);
+  max-width: 56rem;
+}
