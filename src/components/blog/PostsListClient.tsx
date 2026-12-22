@@ -77,11 +77,11 @@ export function PostsListClient() {
 
   return (
     <div>
-      <div className={styles.list}>
+      <ul className={styles.list}>
         {slice.map((post) => (
           <PostCard key={post.id} post={post} />
         ))}
-      </div>
+      </ul>
       <PostsPagination
         page={page}
         totalPages={totalPages}

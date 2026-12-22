@@ -7,6 +7,7 @@ import { useToast } from "@/components/admin/Toast";
 import admin from "@/components/admin/admin.module.scss";
 import { deletePost, fetchAdminPosts } from "@/features/posts/admin";
 import type { Post } from "@/types/database";
+import { postStatusLabel } from "@/lib/utils/post-status";
 import { formatDateTime } from "@/lib/utils/slug";
 
 export default function AdminPostsPage() {
@@ -52,7 +53,7 @@ function PostsList() {
       <header className={admin.pageHeader}>
         <div>
           <h1 className={admin.pageTitle}>글</h1>
-          <p className={admin.lead}>HTML 본문으로 작성 · 저장·발행 시 알림 표시</p>
+          <p className={admin.lead}>HTML 본문으로 작성 · 등록·수정 시 알림 표시</p>
         </div>
         <Link href="/admin/posts/new/" className={admin.btnPrimary}>
           새 글
@@ -77,8 +78,8 @@ function PostsList() {
             onChange={(event) => setStatus(event.target.value as typeof status)}
           >
             <option value="all">전체</option>
-            <option value="published">공개</option>
-            <option value="draft">임시 저장</option>
+            <option value="published">게시</option>
+            <option value="draft">미게시</option>
           </select>
         </label>
       </div>
@@ -102,7 +103,7 @@ function PostsList() {
               </tr>
             ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={4} className={admin.meta}>
+                <td colSpan={4} className={`${admin.meta} ${admin.tableEmpty}`}>
                   글이 없습니다.
                 </td>
               </tr>
@@ -113,7 +114,7 @@ function PostsList() {
                     <Link href={`/admin/posts/edit/?id=${post.id}`}>{post.title}</Link>
                   </td>
                   <td>
-                    <span className={statusClass(post.status)}>{post.status}</span>
+                    <span className={statusClass(post.status)}>{postStatusLabel(post.status)}</span>
                   </td>
                   <td className={admin.meta}>{formatDateTime(post.updated_at)}</td>
                   <td>

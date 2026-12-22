@@ -2,11 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: Theme;
-  resolved: "light" | "dark";
   setTheme: (t: Theme) => void;
 }
 
@@ -14,40 +13,25 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "blog-theme";
 
-function resolveTheme(theme: Theme): "light" | "dark" {
-  if (theme === "light" || theme === "dark") return theme;
+function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === "dark") return "dark";
+  if (raw === "system") {
+    localStorage.setItem(STORAGE_KEY, "light");
+  }
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
-  const [resolved, setResolved] = useState<"light" | "dark">("light");
+  const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    if (stored) setThemeState(stored);
+    setThemeState(readStoredTheme());
   }, []);
 
   useEffect(() => {
-    const next = resolveTheme(theme);
-    setResolved(next);
-    document.documentElement.setAttribute(
-      "data-theme",
-      theme === "system" ? next : theme,
-    );
-  }, [theme]);
-
-  useEffect(() => {
-    if (theme !== "system") return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = () => {
-      const next = mq.matches ? "dark" : "light";
-      setResolved(next);
-      document.documentElement.setAttribute("data-theme", next);
-    };
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
   const setTheme = useCallback((t: Theme) => {
@@ -56,9 +40,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, resolved, setTheme }}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>
   );
 }
 

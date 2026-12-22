@@ -2,51 +2,51 @@
 
 .title {
   @include heading;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  margin: 0 0 var(--space-3);
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
 }
 
 .lead {
-  color: var(--text-secondary);
-  margin: 0 0 var(--space-6);
+  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
+  font-size: 1.4rem;
+  color: var(--text-tertiary);
 }
 
 .list {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
 
   li {
-    @include card-surface;
-    transition: box-shadow 0.2s ease;
-
-    &:hover {
-      box-shadow: var(--shadow-md);
-    }
+    border-bottom: 1px solid var(--border);
   }
 
   a {
     display: block;
-    padding: var(--space-5);
+    padding: var(--space-4) 0;
     text-decoration: none;
-    color: inherit;
+    color: var(--text-primary);
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
 .name {
   display: block;
-  font-weight: 700;
-  font-size: 1.0625rem;
-  letter-spacing: -0.03em;
+  font-size: 1.6rem;
 }
 
 .desc {
   display: block;
-  font-size: 0.9375rem;
+  font-size: 1.4rem;
+  font-weight: 400;
   color: var(--text-secondary);
-  margin-top: var(--space-2);
-  line-height: 1.55;
+  margin-top: var(--space-1);
 }

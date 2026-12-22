@@ -2,17 +2,17 @@
 
 .muted {
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: 1.5rem;
 }
 
 .errorBox {
-  max-width: var(--max-content);
+  width: 100%;
   padding: var(--space-6);
   @include card-surface;
 
   h1 {
     @include heading;
-    font-size: 1.375rem;
+    font-size: 2.2rem;
     margin: 0 0 var(--space-3);
   }
 
@@ -27,6 +27,6 @@
 }
 
 .slugHint {
-  font-size: 0.875rem;
+  font-size: 1.4rem;
   color: var(--text-tertiary);
 }

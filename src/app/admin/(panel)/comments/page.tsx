@@ -1,173 +1,124 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { AdminGuard } from "@/components/admin/AdminGuard";
-import { useToast } from "@/components/admin/Toast";
 import admin from "@/components/admin/admin.module.scss";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { CommentStatus } from "@/types/database";
-import { commentAuthorLabel } from "@/lib/utils/comment-display";
+import { type AdminCommentRow, summarizeCommentsByPost } from "@/features/comments/admin-comments";
 import { formatDateTime } from "@/lib/utils/slug";
 
-interface AdminComment {
+interface PostRef {
   id: string;
-  post_id: string;
-  parent_id: string | null;
-  nickname: string;
-  content: string;
-  status: CommentStatus;
-  is_admin: boolean;
-  is_private: boolean;
-  created_at: string;
+  title: string;
+  slug: string;
 }
 
 export default function AdminCommentsPage() {
   return (
     <AdminGuard>
-      <CommentsAdmin />
+      <CommentsIndex />
     </AdminGuard>
   );
 }
 
-function CommentsAdmin() {
-  const { toast } = useToast();
-  const [rows, setRows] = useState<AdminComment[]>([]);
-  const [filter, setFilter] = useState<CommentStatus | "all">("all");
-  const [reply, setReply] = useState<Record<string, string>>({});
-
-  const load = async () => {
-    const client = getSupabaseBrowserClient();
-    if (!client) return;
-    const { data } = await client
-      .from("comments")
-      .select("id, post_id, parent_id, nickname, content, status, is_admin, is_private, created_at")
-      .order("created_at", { ascending: false });
-    setRows((data ?? []) as AdminComment[]);
-  };
+function CommentsIndex() {
+  const [rows, setRows] = useState<AdminCommentRow[]>([]);
+  const [postsById, setPostsById] = useState<Record<string, PostRef>>({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    void load();
-  }, []);
-
-  async function setStatus(id: string, status: CommentStatus) {
     const client = getSupabaseBrowserClient();
-    if (!client) return;
-    const { error: updateError } = await client.from("comments").update({ status }).eq("id", id);
-    if (updateError) toast(updateError.message, "error");
-    else {
-      toast(status === "approved" ? "댓글을 승인했습니다." : "상태를 변경했습니다.", "success");
-      await load();
-    }
-  }
-
-  async function sendReply(row: AdminComment) {
-    const client = getSupabaseBrowserClient();
-    const content = reply[row.id]?.trim();
-    if (!client || !content) {
-      toast("답글 내용을 입력해 주세요.", "error");
+    if (!client) {
+      setLoading(false);
       return;
     }
-    const { error: rpcError } = await client.rpc("create_admin_comment", {
-      p_post_id: row.post_id,
-      p_parent_id: row.id,
-      p_content: content,
-    });
-    if (rpcError) toast(rpcError.message, "error");
-    else {
-      toast("답글을 등록했습니다.", "success");
-      setReply((current) => ({ ...current, [row.id]: "" }));
-      await load();
-    }
-  }
+    void (async () => {
+      const [commentsRes, postsRes] = await Promise.all([
+        client
+          .from("comments")
+          .select("id, post_id, parent_id, nickname, content, status, is_admin, is_private, created_at"),
+        client.from("posts").select("id, title, slug"),
+      ]);
+      setRows((commentsRes.data ?? []) as AdminCommentRow[]);
+      const map: Record<string, PostRef> = {};
+      for (const post of postsRes.data ?? []) {
+        map[post.id] = post as PostRef;
+      }
+      setPostsById(map);
+      setLoading(false);
+    })();
+  }, []);
 
-  const visible = rows.filter((row) => filter === "all" || row.status === filter);
+  const summaries = useMemo(() => summarizeCommentsByPost(rows), [rows]);
 
   return (
     <div className={admin.page}>
       <header className={admin.pageHeader}>
         <div>
           <h1 className={admin.pageTitle}>댓글</h1>
-          <p className={admin.lead}>방문자 댓글은 즉시 공개됩니다. 숨김·삭제는 관리자만 할 수 있습니다.</p>
+          <p className={admin.lead}>글별로 댓글 수를 확인하고, 상세 화면에서 스레드·상태를 관리합니다.</p>
         </div>
       </header>
 
-      <div className={admin.toolbar}>
-        <label className={admin.field}>
-          상태
-          <select
-            className={admin.select}
-            value={filter}
-            onChange={(event) => setFilter(event.target.value as CommentStatus | "all")}
-          >
-            <option value="pending">승인 대기</option>
-            <option value="approved">공개</option>
-            <option value="hidden">숨김</option>
-            <option value="rejected">반려</option>
-            <option value="deleted">삭제</option>
-            <option value="all">전체</option>
-          </select>
-        </label>
-      </div>
-
-      <div className={admin.card}>
-        {visible.length === 0 ? (
-          <p className={admin.meta}>표시할 댓글이 없습니다.</p>
-        ) : (
-          <ul className={admin.linkList}>
-            {visible.map((row) => (
-              <li key={row.id}>
-                <p style={{ margin: "0 0 var(--space-2)" }}>
-                  <strong>{commentAuthorLabel(row)}</strong>
-                  {row.parent_id ? " · 답글" : ""}
-                  {row.is_private ? " · 비공개" : ""}
-                  <span className={admin.meta}>
-                    {" "}
-                    · {formatDateTime(row.created_at)} · {row.status}
-                  </span>
-                </p>
-                <p style={{ margin: "0 0 var(--space-3)" }}>{row.content}</p>
-                <div className={admin.actions}>
-                  {row.status !== "approved" ? (
-                    <button
-                      type="button"
-                      className={admin.btn}
-                      onClick={() => void setStatus(row.id, "approved")}
-                    >
-                      다시 공개
-                    </button>
-                  ) : null}
-                  <button type="button" className={admin.btn} onClick={() => void setStatus(row.id, "hidden")}>
-                    숨김
-                  </button>
-                  <button type="button" className={admin.btnDanger} onClick={() => void setStatus(row.id, "deleted")}>
-                    삭제
-                  </button>
-                </div>
-                <form
-                  className={admin.toolbar}
-                  style={{ marginTop: "var(--space-3)" }}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void sendReply(row);
-                  }}
-                >
-                  <label className={admin.field} style={{ flex: 1, minWidth: "12rem" }}>
-                    관리자 답글
-                    <input
-                      className={admin.input}
-                      value={reply[row.id] ?? ""}
-                      onChange={(event) => setReply((current) => ({ ...current, [row.id]: event.target.value }))}
-                      placeholder="답글 내용"
-                    />
-                  </label>
-                  <button type="submit" className={admin.btn}>
-                    답글
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className={admin.tableWrap}>
+        <table className={admin.table}>
+          <thead>
+            <tr>
+              <th>글</th>
+              <th>전체</th>
+              <th>공개</th>
+              <th>숨김</th>
+              <th>삭제됨</th>
+              <th>최근 댓글</th>
+              <th aria-label="작업" />
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={7} className={admin.meta}>
+                  불러오는 중…
+                </td>
+              </tr>
+            ) : summaries.length === 0 ? (
+              <tr>
+                <td colSpan={7} className={admin.meta}>
+                  댓글이 없습니다.
+                </td>
+              </tr>
+            ) : (
+              summaries.map((summary) => {
+                const post = postsById[summary.postId];
+                const title = post?.title ?? "알 수 없는 글";
+                return (
+                  <tr key={summary.postId}>
+                    <td>
+                      {post ? (
+                        <Link href={`/admin/posts/edit/?id=${post.id}`}>{title}</Link>
+                      ) : (
+                        <span>{title}</span>
+                      )}
+                    </td>
+                    <td>{summary.total}</td>
+                    <td>{summary.approved}</td>
+                    <td>{summary.hidden}</td>
+                    <td>{summary.deleted}</td>
+                    <td className={admin.meta}>{formatDateTime(summary.latestAt)}</td>
+                    <td>
+                      <Link
+                        href={`/admin/comments/detail/?postId=${encodeURIComponent(summary.postId)}`}
+                        className={admin.btn}
+                      >
+                        관리
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );

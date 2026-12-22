@@ -52,10 +52,10 @@ export function TagPostsClient({ tagSlug }: { tagSlug: string }) {
   if (posts.length === 0) return <p>이 태그의 글이 없습니다.</p>;
 
   return (
-    <div>
+    <ul>
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
-    </div>
+    </ul>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAdminAuth } from "@/features/auth/useAdminAuth";
+import { IconArrowLeft } from "@/components/icons/Icon";
 import styles from "./AdminShell.module.scss";
 
 const links = [
@@ -39,7 +40,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             로그아웃
           </button>
           <Link href="/" className={styles.back}>
-            ← 공개 블로그
+            <IconArrowLeft size={16} inheritColor />
+            공개 블로그
           </Link>
         </div>
       </aside>

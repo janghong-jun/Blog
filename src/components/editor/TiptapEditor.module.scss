@@ -1,29 +1,66 @@
+@use "@/styles/mixins" as *;
+
 .wrap {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+  overflow: hidden;
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
-
-  button {
-    font-size: 0.75rem;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    background: var(--bg);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    color: var(--text-primary);
-  }
+  background: var(--bg);
 }
 
-.activeBtn {
-  border-color: var(--accent) !important;
+.group {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.sep {
+  width: 1px;
+  height: 2rem;
+  margin: 0 var(--space-1);
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.toolBtn {
+  @include btn-outlined;
+  font-size: 1.2rem;
+  padding: 0.48rem 0.8rem;
+  color: var(--text-secondary);
+}
+
+.toolBtnActive {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+  background: var(--border-subtle);
+  font-weight: 600;
+}
+
+.moreToggle {
+  @include btn-outlined;
+  margin-left: auto;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.advancedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+  border-top: 1px dashed var(--border-subtle);
 }
 
 .color,
@@ -31,8 +68,58 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.75rem;
+  font-size: 1.2rem;
   color: var(--text-secondary);
+}
+
+.bubble {
+  display: flex;
+  gap: 2px;
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.editorSurface {
+  :global(.ProseMirror) {
+    outline: none;
+    min-height: 32rem;
+    max-height: min(70vh, 64rem);
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-5) var(--space-6);
+  }
+
+  :global(.ProseMirror p.is-editor-empty:first-child::before) {
+    color: var(--text-tertiary);
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+  }
+}
+
+.prose {
+  min-height: 0;
+}
+
+.hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: 1.2rem;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg);
+
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--border-subtle);
+  }
 }
 
 .hiddenFile {
@@ -46,14 +133,6 @@
 .loading {
   color: var(--text-secondary);
   padding: var(--space-4);
-}
-
-.prose {
-  min-height: 320px;
-  padding: var(--space-4);
-
-  :global(.ProseMirror) {
-    outline: none;
-    min-height: 280px;
-  }
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }

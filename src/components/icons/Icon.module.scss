@@ -1,0 +1,10 @@
+.icon {
+  display: block;
+  flex-shrink: 0;
+  color: var(--icon-color);
+}
+
+.iconInherit {
+  composes: icon;
+  color: inherit;
+}

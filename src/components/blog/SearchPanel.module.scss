@@ -1,0 +1,81 @@
+@use "@/styles/mixins" as *;
+
+.wrap {
+  width: 100%;
+}
+
+.form {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+
+.input {
+  @include field-outlined;
+  flex: 1;
+  min-width: 0;
+}
+
+.submit {
+  @include btn-filled;
+  flex-shrink: 0;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 1.6rem;
+  font-size: 1.4rem;
+}
+
+.error,
+.empty {
+  margin: 0 0 var(--space-3);
+  font-size: 1.4rem;
+  color: var(--text-secondary);
+}
+
+.error {
+  color: var(--error);
+}
+
+.results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(50vh, 38.4rem);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  li {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    a {
+      font-weight: 600;
+      font-size: 1.6rem;
+      color: var(--text-primary);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  p {
+    margin: var(--space-2) 0 0;
+    color: var(--text-secondary);
+    font-size: 1.4rem;
+    line-height: 1.55;
+  }
+
+  time {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: 1.2rem;
+    color: var(--text-tertiary);
+  }
+}

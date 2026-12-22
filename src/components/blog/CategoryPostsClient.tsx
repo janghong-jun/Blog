@@ -33,10 +33,10 @@ export function CategoryPostsClient({ categoryId }: { categoryId: string }) {
   if (posts.length === 0) return <p>이 카테고리에 공개된 글이 없습니다.</p>;
 
   return (
-    <div>
+    <ul>
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
-    </div>
+    </ul>
   );
 }

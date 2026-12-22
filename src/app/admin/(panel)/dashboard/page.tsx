@@ -21,7 +21,7 @@ function Dashboard() {
     published: 0,
     drafts: 0,
     comments: 0,
-    pending: 0,
+    hidden: 0,
   });
   const [recentPosts, setRecentPosts] = useState<
     { id: string; title: string; updated_at: string }[]
@@ -44,7 +44,7 @@ function Dashboard() {
         published: postRows.filter((p) => p.status === "published").length,
         drafts: postRows.filter((p) => p.status === "draft").length,
         comments: (comments.data ?? []).length,
-        pending: (comments.data ?? []).filter((c) => c.status === "pending").length,
+        hidden: (comments.data ?? []).filter((c) => c.status === "hidden").length,
       });
       setRecentPosts(
         [...postRows]
@@ -78,15 +78,15 @@ function Dashboard() {
         </div>
         <div>
           <p className={admin.stat}>{stats.published}</p>
-          <p className={admin.statLabel}>공개</p>
+          <p className={admin.statLabel}>게시</p>
         </div>
         <div>
           <p className={admin.stat}>{stats.drafts}</p>
-          <p className={admin.statLabel}>임시 저장</p>
+          <p className={admin.statLabel}>미게시</p>
         </div>
         <div>
-          <p className={admin.stat}>{stats.pending}</p>
-          <p className={admin.statLabel}>댓글 승인 대기</p>
+          <p className={admin.stat}>{stats.hidden}</p>
+          <p className={admin.statLabel}>숨긴 댓글</p>
         </div>
       </section>
 
@@ -125,9 +125,9 @@ function Dashboard() {
             ))
           )}
         </ul>
-        {stats.pending > 0 ? (
+        {stats.hidden > 0 ? (
           <p style={{ marginTop: "var(--space-4)" }}>
-            <Link href="/admin/comments/">승인 대기 {stats.pending}건 보기 →</Link>
+            <Link href="/admin/comments/">숨긴 댓글 {stats.hidden}건 보기 →</Link>
           </p>
         ) : null}
       </div>

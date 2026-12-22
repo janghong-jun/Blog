@@ -1,10 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { slugify } from "@/lib/utils/slug";
-import { postViewHref, withBasePath } from "@/lib/paths";
+import { postViewHref } from "@/lib/paths";
 import {
   contentJsonToHtml,
   isTiptapDoc,
@@ -18,9 +19,18 @@ import {
 import type { Category, PostStatus } from "@/types/database";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/admin/Toast";
+import { tiptapDocToHtml } from "@/lib/content/tiptap";
 import tiptapStyles from "@/components/editor/TiptapRenderer.module.scss";
 import admin from "./admin.module.scss";
 import styles from "./PostEditor.module.scss";
+
+const TiptapEditor = dynamic(
+  () => import("@/components/editor/TiptapEditor").then((m) => m.TiptapEditor),
+  {
+    ssr: false,
+    loading: () => <p className={admin.meta}>에디터를 불러오는 중…</p>,
+  },
+);
 
 interface PostEditorProps {
   postId?: string;
@@ -55,8 +65,10 @@ export function PostEditor({ postId }: PostEditorProps) {
   const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(!postId);
-  const [legacyTiptap, setLegacyTiptap] = useState(false);
+  const [editSource, setEditSource] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
   const dirtyRef = useRef(false);
+  const thumbInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const client = getSupabaseBrowserClient();
@@ -82,19 +94,15 @@ export function PostEditor({ postId }: PostEditorProps) {
         setReady(true);
         return;
       }
-      const html = contentJsonToHtml(post.content);
-      const fromTiptap = html === null && isTiptapDoc(post.content);
-      setLegacyTiptap(fromTiptap);
+      const htmlStored = contentJsonToHtml(post.content);
+      const fromTiptap = htmlStored === null && isTiptapDoc(post.content);
+      const htmlBody = htmlStored ?? (fromTiptap ? tiptapDocToHtml(post.content) : "");
       const next: PostFormState = {
         id: post.id,
         title: post.title,
         slug: post.slug,
         excerpt: post.excerpt ?? "",
-        htmlBody:
-          html ??
-          (fromTiptap
-            ? "<!-- 이 글은 예전 에디터 형식입니다. HTML로 붙여 넣고 저장하면 변환됩니다. -->"
-            : ""),
+        htmlBody,
         thumbnail_url: post.thumbnail_url ?? "",
         category_id: post.category_id ?? "",
         status: post.status as PostStatus,
@@ -108,14 +116,14 @@ export function PostEditor({ postId }: PostEditorProps) {
     })();
   }, [postId, toast]);
 
-  const persist = useCallback(
-    async (nextStatus?: PostStatus) => {
+  const isEditing = Boolean(form.id ?? postId);
+
+  const persist = useCallback(async () => {
       setSaving(true);
       const payload: PostFormState = {
         ...form,
-        status: nextStatus ?? form.status,
         published_at:
-          nextStatus === "published"
+          form.status === "published"
             ? form.published_at || new Date().toISOString()
             : form.published_at,
       };
@@ -127,11 +135,11 @@ export function PostEditor({ postId }: PostEditorProps) {
       const result = await savePost({ ...payload, id: payload.id ?? postId });
       setSaving(false);
       if (!result.ok) {
-        toast(result.error ?? "저장에 실패했습니다.", "error");
+        toast(result.error ?? "등록·수정에 실패했습니다.", "error");
         return;
       }
       dirtyRef.current = false;
-      setLegacyTiptap(false);
+      const wasNew = !isEditing;
       setForm((current) => ({
         ...current,
         id: result.id ?? current.id,
@@ -139,17 +147,10 @@ export function PostEditor({ postId }: PostEditorProps) {
         status: payload.status,
         published_at: payload.published_at,
       }));
-      if (payload.status === "published") {
-        toast("글을 발행했습니다.", "success");
-        router.push("/admin/posts/");
-        return;
-      }
-      if (result.id && !postId) {
-        window.history.replaceState(null, "", withBasePath(`/admin/posts/edit/?id=${result.id}`));
-      }
-      toast("저장했습니다.", "success");
+      toast(wasNew ? "등록했습니다." : "수정했습니다.", "success");
+      router.push("/admin/posts/");
     },
-    [form, postId, router, toast],
+    [form, isEditing, postId, router, toast],
   );
 
   useEffect(() => {
@@ -161,13 +162,21 @@ export function PostEditor({ postId }: PostEditorProps) {
   }, []);
 
   async function onThumbnailUpload(file: File) {
+    setUploadingThumb(true);
     const res = await uploadMedia(file);
+    setUploadingThumb(false);
+    if (thumbInputRef.current) thumbInputRef.current.value = "";
     if (res.error) toast(res.error, "error");
     else if (res.url) {
       setForm((current) => ({ ...current, thumbnail_url: res.url! }));
       dirtyRef.current = true;
-      toast("이미지를 업로드했습니다. URL 필드에 반영되었습니다.", "success");
+      toast("썸네일을 등록했습니다.", "success");
     }
+  }
+
+  function clearThumbnail() {
+    patch("thumbnail_url", "");
+    if (thumbInputRef.current) thumbInputRef.current.value = "";
   }
 
   function patch<K extends keyof PostFormState>(key: K, value: PostFormState[K]) {
@@ -186,7 +195,9 @@ export function PostEditor({ postId }: PostEditorProps) {
       <header className={admin.pageHeader}>
         <div>
           <h1 className={admin.pageTitle}>{form.id ? "글 수정" : "새 글"}</h1>
-          <p className={admin.lead}>본문은 HTML 그대로 입력합니다. 저장 후 토스트로 결과를 알려 드립니다.</p>
+          <p className={admin.lead}>
+            Tiptap 리치 에디터로 작성합니다. 아래 상태(미게시/게시)에 맞춰 등록·수정합니다.
+          </p>
         </div>
         <div className={admin.actions}>
           <Link href="/admin/posts/" className={admin.btnGhost}>
@@ -194,35 +205,21 @@ export function PostEditor({ postId }: PostEditorProps) {
           </Link>
           <button
             type="button"
-            className={admin.btn}
+            className={admin.btnPrimary}
             disabled={saving}
             onClick={() => void persist()}
           >
-            {saving ? "저장 중…" : "저장"}
-          </button>
-          <button
-            type="button"
-            className={admin.btnPrimary}
-            disabled={saving}
-            onClick={() => void persist("published")}
-          >
-            {saving ? "처리 중…" : "발행"}
+            {saving ? "처리 중…" : isEditing ? "수정" : "등록"}
           </button>
         </div>
       </header>
 
       {form.status === "published" && form.slug ? (
         <p className={admin.meta}>
-          공개 링크:{" "}
+          게시 링크:{" "}
           <Link href={postViewHref(form.slug)} target="_blank" rel="noopener noreferrer">
             글 보기
           </Link>
-        </p>
-      ) : null}
-
-      {legacyTiptap ? (
-        <p className={admin.alert} role="status">
-          예전 리치 에디터 글입니다. 본문에 HTML을 넣고 저장하면 새 형식으로 바뀝니다.
         </p>
       ) : null}
 
@@ -246,30 +243,47 @@ export function PostEditor({ postId }: PostEditorProps) {
         </label>
 
         <div className={styles.bodyHeader}>
-          <span className={admin.meta}>본문 HTML · 약 {plainLen}자</span>
-          <button
-            type="button"
-            className={admin.btnGhost}
-            onClick={() => setPreview((value) => !value)}
-            aria-pressed={preview}
-          >
-            {preview ? "편집" : "미리보기"}
-          </button>
+          <span className={admin.meta}>본문 · 약 {plainLen}자</span>
+          <div className={styles.bodyActions}>
+            <button
+              type="button"
+              className={admin.btnGhost}
+              onClick={() => setEditSource((v) => !v)}
+              aria-pressed={editSource}
+            >
+              {editSource ? "에디터" : "HTML"}
+            </button>
+            <button
+              type="button"
+              className={admin.btnGhost}
+              onClick={() => setPreview((value) => !value)}
+              aria-pressed={preview}
+              disabled={editSource}
+            >
+              {preview ? "편집" : "미리보기"}
+            </button>
+          </div>
         </div>
 
         {preview ? (
           <div
-            className={`${admin.card} ${tiptapStyles.prose} ${styles.preview}`}
+            className={`${styles.previewBox} ${tiptapStyles.prose} ${styles.preview}`}
             dangerouslySetInnerHTML={{ __html: form.htmlBody || "<p>(비어 있음)</p>" }}
           />
-        ) : (
+        ) : editSource ? (
           <textarea
             className={styles.htmlArea}
             rows={22}
             spellCheck={false}
-            placeholder="<p>내용을 HTML로 작성하세요.</p>"
+            placeholder="<p>HTML 소스</p>"
             value={form.htmlBody}
             onChange={(event) => patch("htmlBody", event.target.value)}
+          />
+        ) : (
+          <TiptapEditor
+            html={form.htmlBody}
+            onChangeHtml={(html) => patch("htmlBody", html)}
+            onUploadError={(message) => toast(message, "error")}
           />
         )}
 
@@ -291,8 +305,8 @@ export function PostEditor({ postId }: PostEditorProps) {
               value={form.status}
               onChange={(event) => patch("status", event.target.value as PostStatus)}
             >
-              <option value="draft">임시 저장</option>
-              <option value="published">공개</option>
+              <option value="draft">미게시</option>
+              <option value="published">게시</option>
             </select>
           </label>
           <button
@@ -332,28 +346,40 @@ export function PostEditor({ postId }: PostEditorProps) {
                 ))}
               </select>
             </label>
+            <div className={styles.thumbField}>
+              <p className={styles.thumbLabel}>썸네일</p>
+              <div className={styles.thumbPreview}>
+                {form.thumbnail_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={form.thumbnail_url} alt="썸네일 미리보기" />
+                ) : (
+                  <p className={admin.meta}>등록된 이미지가 없습니다.</p>
+                )}
+              </div>
+              <div className={styles.thumbActions}>
+                <label className={styles.fileBtn}>
+                  <input
+                    ref={thumbInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    disabled={uploadingThumb}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void onThumbnailUpload(file);
+                    }}
+                  />
+                  {uploadingThumb ? "업로드 중…" : form.thumbnail_url ? "이미지 변경" : "이미지 등록"}
+                </label>
+                {form.thumbnail_url ? (
+                  <button type="button" className={admin.btn} onClick={clearThumbnail}>
+                    제거
+                  </button>
+                ) : null}
+              </div>
+              <p className={admin.meta}>JPEG, PNG, WebP, GIF · 최대 5MB</p>
+            </div>
             <label className={admin.field}>
-              썸네일 이미지 URL
-              <input
-                className={admin.input}
-                value={form.thumbnail_url}
-                onChange={(event) => patch("thumbnail_url", event.target.value)}
-              />
-            </label>
-            <label className={admin.field}>
-              이미지 업로드 (URL 자동 입력)
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                className={admin.input}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) void onThumbnailUpload(file);
-                }}
-              />
-            </label>
-            <label className={admin.field}>
-              발행일
+              게시일
               <input
                 className={admin.input}
                 type="datetime-local"
@@ -371,7 +397,7 @@ export function PostEditor({ postId }: PostEditorProps) {
       </div>
 
       <p className={admin.meta}>
-        GitHub Pages에 반영하려면 저장 후 저장소에 푸시해 Actions 빌드가 돌아가야 합니다.
+        GitHub Pages에 반영하려면 등록·수정 후 저장소에 푸시해 Actions 빌드가 돌아가야 합니다.
       </p>
     </div>
   );

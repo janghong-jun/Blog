@@ -5,17 +5,11 @@
   background: var(--bg);
 }
 
+/* 본문 너비만 여기서 조절 (헤더·푸터는 풀 와이드) */
 .main {
   flex: 1;
   width: 100%;
-  max-width: var(--max-wide);
+  max-width: var(--max-layout);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-5) var(--space-9);
-}
-
-@media (min-width: 768px) {
-  .main {
-    padding-left: var(--space-6);
-    padding-right: var(--space-6);
-  }
+  padding: var(--gap-section) var(--space-4) var(--space-9);
 }

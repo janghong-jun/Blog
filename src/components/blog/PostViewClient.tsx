@@ -32,7 +32,7 @@ export function PostViewClient() {
       if (!data) {
         setPost(null);
         setError(
-          "공개된 글을 찾지 못했습니다. 발행 상태인지 확인하거나 slug가 맞는지 봐 주세요.",
+          "게시된 글을 찾지 못했습니다. 게시 상태인지 확인하거나 slug가 맞는지 봐 주세요.",
         );
       } else {
         setPost(data);
@@ -43,7 +43,11 @@ export function PostViewClient() {
   }, [slug]);
 
   if (loading) {
-    return <p className={styles.muted}>글을 불러오는 중…</p>;
+    return (
+      <p className={styles.muted} role="status" aria-live="polite">
+        글을 불러오는 중…
+      </p>
+    );
   }
 
   if (error || !post) {

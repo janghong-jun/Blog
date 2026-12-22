@@ -1,13 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CommentPublic } from "@/types/database";
 import {
+  createAdminComment,
   createGuestComment,
   fetchApprovedComments,
   resolvePublishedPostId,
   updateGuestComment,
 } from "@/features/comments/queries";
+import {
+  buildCommentTree,
+  canSubmitCommentNow,
+  commentErrorMessage,
+  credentialsReady,
+  markCommentSubmitted,
+  MAX_REPLY_DEPTH,
+  type CommentNode,
+} from "@/features/comments/comment-client-utils";
+import { useAdminAuth } from "@/features/auth/useAdminAuth";
 import { commentAuthorLabel } from "@/lib/utils/comment-display";
 import { formatDateTime } from "@/lib/utils/slug";
 import styles from "./CommentSection.module.scss";
@@ -17,75 +28,6 @@ interface CommentSectionProps {
   postSlug: string;
 }
 
-interface CommentNode extends CommentPublic {
-  children: CommentNode[];
-}
-
-const MAX_REPLY_DEPTH = 2;
-
-interface ReplyEntry {
-  node: CommentNode;
-  parentLabel: string;
-}
-
-function flattenReplies(root: CommentNode): ReplyEntry[] {
-  const entries: ReplyEntry[] = [];
-  function walk(parent: CommentNode, child: CommentNode) {
-    entries.push({
-      node: child,
-      parentLabel: commentAuthorLabel(parent),
-    });
-    for (const next of child.children) {
-      walk(child, next);
-    }
-  }
-  for (const child of root.children) {
-    walk(root, child);
-  }
-  return entries;
-}
-
-function buildTree(comments: CommentPublic[]): CommentNode[] {
-  const map = new Map<string, CommentNode>();
-  const roots: CommentNode[] = [];
-  for (const c of comments) {
-    map.set(c.id, { ...c, children: [] });
-  }
-  for (const c of comments) {
-    const node = map.get(c.id)!;
-    if (c.parent_id && map.has(c.parent_id)) {
-      map.get(c.parent_id)!.children.push(node);
-    } else {
-      roots.push(node);
-    }
-  }
-  return roots;
-}
-
-const RATE_KEY = "blog-comment-last";
-
-function commentErrorMessage(message: string): string {
-  if (message.includes("rate limited")) return "댓글을 너무 자주 작성했습니다. 잠시 후 다시 시도해 주세요.";
-  if (message.includes("duplicate")) return "같은 내용의 댓글이 이미 있습니다.";
-  if (message.includes("invalid nickname")) return "닉네임은 2자 이상 30자 이하로 입력해 주세요.";
-  if (message.includes("invalid password")) return "비밀번호는 4자 이상이어야 합니다.";
-  if (message.includes("invalid parent")) return "답글을 달 수 없는 댓글입니다.";
-  if (message.includes("post not published")) {
-    return "발행된 글에만 댓글을 달 수 있습니다. 관리자에서 글 상태를「발행」으로 저장해 주세요.";
-  }
-  if (message.includes("post not found")) {
-    return "글이 DB에서 찾아지지 않습니다. 페이지를 새로고침하거나 같은 Supabase 프로젝트(.env)를 쓰는지 확인해 주세요.";
-  }
-  return message;
-}
-
-function canSubmitComment(): boolean {
-  const raw = sessionStorage.getItem(RATE_KEY);
-  if (!raw) return true;
-  const last = Number(raw);
-  return Date.now() - last > 30_000;
-}
-
 interface ComposeShared {
   nickname: string;
   setNickname: (v: string) => void;
@@ -93,12 +35,25 @@ interface ComposeShared {
   setPassword: (v: string) => void;
 }
 
+type SubmitFields = { content: string; isPrivate: boolean };
+type SubmitResult = Promise<{ ok: true } | { ok: false; message: string }>;
+
 export function CommentSection({ postId, postSlug }: CommentSectionProps) {
   const [comments, setComments] = useState<CommentPublic[]>([]);
   const [loading, setLoading] = useState(true);
   const [nickname, setNickname] = useState("");
   const [password, setPassword] = useState("");
   const [replyOpenId, setReplyOpenId] = useState<string | null>(null);
+  const { isAdmin, session, loading: authLoading } = useAdminAuth();
+  const adminComposer = !authLoading && Boolean(session) && isAdmin;
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem("blog-comment-nickname");
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -109,37 +64,45 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
   }, [postId, postSlug]);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
-  const tree = useMemo(() => buildTree(comments), [comments]);
+  const tree = useMemo(() => buildCommentTree(comments), [comments]);
   const totalCount = comments.length;
   const shared: ComposeShared = { nickname, setNickname, password, setPassword };
 
-  function toggleReply(commentId: string) {
+  function openReply(commentId: string) {
     setReplyOpenId((prev) => (prev === commentId ? null : commentId));
   }
 
   async function submitComment(
     parentId: string | null,
-    fields: { content: string; isPrivate: boolean },
+    fields: SubmitFields,
   ): Promise<{ ok: true } | { ok: false; message: string }> {
-    if (!canSubmitComment()) {
+    if (!canSubmitCommentNow()) {
       return { ok: false, message: "잠시 후 다시 시도해 주세요. (30초 제한)" };
     }
-    const result = await createGuestComment({
-      postId,
-      postSlug,
-      parentId,
-      nickname,
-      password,
-      content: fields.content,
-      isPrivate: fields.isPrivate,
-    });
+
+    const result = adminComposer
+      ? await createAdminComment({
+          postId,
+          postSlug,
+          parentId,
+          content: fields.content,
+        })
+      : await createGuestComment({
+          postId,
+          postSlug,
+          parentId,
+          nickname,
+          password,
+          content: fields.content,
+          isPrivate: fields.isPrivate,
+        });
     if (!result.ok) {
       return { ok: false, message: commentErrorMessage(result.message) };
     }
-    sessionStorage.setItem(RATE_KEY, String(Date.now()));
+    markCommentSubmitted();
     setReplyOpenId(null);
     await load();
     return { ok: true };
@@ -147,45 +110,60 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
 
   return (
     <section className={styles.section} aria-labelledby="comments-heading">
-      <h2 id="comments-heading">댓글 {totalCount > 0 ? `(${totalCount})` : ""}</h2>
+      <div className={styles.sectionHead}>
+        <h2 id="comments-heading">댓글 {totalCount > 0 ? totalCount : ""}</h2>
+      </div>
 
-      {loading ? (
-        <p className={styles.muted}>불러오는 중…</p>
-      ) : tree.length === 0 ? (
-        <p className={styles.muted}>아직 댓글이 없습니다.</p>
-      ) : (
-        <ul className={styles.list}>
-          {tree.map((node) => (
-            <CommentThread
-              key={node.id}
-              node={node}
-              shared={shared}
-              replyOpenId={replyOpenId}
-              onToggleReply={toggleReply}
-              onSubmitReply={(parentId, fields) => submitComment(parentId, fields)}
-              onChanged={load}
-            />
-          ))}
-        </ul>
-      )}
+      <RootComposeForm
+        adminMode={adminComposer}
+        shared={shared}
+        onSubmit={(fields) => submitComment(null, fields)}
+      />
 
-      <RootComposeForm shared={shared} onSubmit={(fields) => submitComment(null, fields)} />
+      <div className={styles.listWrap} aria-busy={loading || undefined}>
+        {loading ? (
+          <p className={styles.muted} role="status" aria-live="polite">
+            댓글을 불러오는 중…
+          </p>
+        ) : tree.length === 0 ? (
+          <p className={styles.muted}>첫 댓글을 남겨 보세요.</p>
+        ) : (
+          <ul className={styles.list}>
+            {tree.map((node) => (
+              <CommentItem
+                key={node.id}
+                node={node}
+                depth={0}
+                adminMode={adminComposer}
+                shared={shared}
+                replyOpenId={replyOpenId}
+                onOpenReply={openReply}
+                onSubmitReply={(parentId, fields) => submitComment(parentId, fields)}
+                onChanged={load}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
 
 function RootComposeForm({
+  adminMode,
   shared,
   onSubmit,
 }: {
+  adminMode: boolean;
   shared: ComposeShared;
-  onSubmit: (fields: { content: string; isPrivate: boolean }) => Promise<{ ok: true } | { ok: false; message: string }>;
+  onSubmit: (fields: SubmitFields) => SubmitResult;
 }) {
   const [content, setContent] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const formTitleId = useId();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -203,16 +181,24 @@ function RootComposeForm({
   }
 
   return (
-    <form className={styles.composeCard} onSubmit={handleSubmit}>
-      <p className={styles.composeTitle}>댓글 작성</p>
+    <form className={styles.compose} onSubmit={handleSubmit} aria-labelledby={formTitleId}>
+      <h3 id={formTitleId} className={styles.composeTitle}>
+        {adminMode ? "관리자 댓글" : "댓글 작성"}
+      </h3>
+      <p className={styles.composeLead}>
+        {adminMode
+          ? "로그인된 관리자로 등록됩니다. 닉네임·비밀번호는 필요 없습니다."
+          : "닉네임과 비밀번호는 댓글 수정·삭제 확인에 사용합니다. 비밀번호는 저장하지 않습니다."}
+      </p>
       <ComposeFields
+        adminMode={adminMode}
         shared={shared}
         content={content}
         setContent={setContent}
         isPrivate={isPrivate}
         setIsPrivate={setIsPrivate}
-        contentLabel="내용"
-        contentPlaceholder="댓글을 입력하세요."
+        contentPlaceholder={adminMode ? "관리자 답변을 입력하세요." : "의견을 남겨 주세요."}
+        showCharCount
       />
       {error ? (
         <p className={styles.error} role="alert">
@@ -225,31 +211,37 @@ function RootComposeForm({
         </p>
       ) : null}
       <button type="submit" className={styles.submitBtn} disabled={saving}>
-        {saving ? "등록 중…" : "댓글 등록"}
+        {saving ? "등록 중…" : "등록"}
       </button>
     </form>
   );
 }
 
 function InlineReplyForm({
+  adminMode,
   targetLabel,
   shared,
   onSubmit,
   onCancel,
+  formId,
 }: {
+  adminMode: boolean;
   targetLabel: string;
   shared: ComposeShared;
-  onSubmit: (fields: { content: string; isPrivate: boolean }) => Promise<{ ok: true } | { ok: false; message: string }>;
+  onSubmit: (fields: SubmitFields) => SubmitResult;
   onCancel: () => void;
+  formId: string;
 }) {
   const [content, setContent] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const areaRef = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    areaRef.current?.focus();
+    areaRef.current?.focus({ preventScroll: true });
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -267,23 +259,34 @@ function InlineReplyForm({
   }
 
   return (
-    <form className={styles.inlineForm} onSubmit={handleSubmit}>
-      <p className={styles.inlineFormTitle}>
-        <strong>{targetLabel}</strong>님에게 답글
+    <form
+      ref={formRef}
+      id={formId}
+      className={styles.inlineForm}
+      onSubmit={handleSubmit}
+      aria-label={`${targetLabel}님에게 답글`}
+    >
+      <div className={styles.inlineFormHead}>
+        <p className={styles.inlineFormTitle}>
+          <strong>{targetLabel}</strong>님에게 답글
+        </p>
         <button type="button" className={styles.inlineCancel} onClick={onCancel}>
           취소
         </button>
-      </p>
+      </div>
       <ComposeFields
+        adminMode={adminMode}
         shared={shared}
         content={content}
         setContent={setContent}
         isPrivate={isPrivate}
         setIsPrivate={setIsPrivate}
-        contentLabel="답글"
-        contentPlaceholder="답글을 입력하세요."
+        contentPlaceholder={
+          adminMode ? `${targetLabel}님 글에 관리자 답글` : `${targetLabel}님께 답글을 남겨 주세요.`
+        }
         textareaRef={areaRef}
         compact
+        showCharCount
       />
       {error ? (
         <p className={styles.error} role="alert">
@@ -298,62 +301,99 @@ function InlineReplyForm({
 }
 
 function ComposeFields({
+  adminMode,
   shared,
   content,
   setContent,
   isPrivate,
   setIsPrivate,
-  contentLabel,
   contentPlaceholder,
   textareaRef,
   compact = false,
+  showCharCount = false,
 }: {
+  adminMode: boolean;
   shared: ComposeShared;
   content: string;
   setContent: (v: string) => void;
   isPrivate: boolean;
   setIsPrivate: (v: boolean) => void;
-  contentLabel: string;
   contentPlaceholder: string;
   textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
   compact?: boolean;
+  showCharCount?: boolean;
 }) {
+  const fieldIds = useId();
+  const nicknameId = `${fieldIds}-nickname`;
+  const passwordId = `${fieldIds}-password`;
+  const privateId = `${fieldIds}-private`;
+  const contentId = `${fieldIds}-content`;
+
+  const ready = credentialsReady(shared.nickname, shared.password);
+  const [identityOpen, setIdentityOpen] = useState(!compact || !ready);
+
+  const hideIdentity = !adminMode && compact && ready && !identityOpen;
+
   return (
     <>
-      <div className={styles.row}>
-        <label className={styles.field}>
-          <span>닉네임</span>
+      {adminMode ? null : hideIdentity ? (
+        <div className={styles.identitySummary}>
+          <span>
+            <strong>{shared.nickname.trim()}</strong>으로 작성 중
+          </span>
+          <button type="button" className={styles.identityChange} onClick={() => setIdentityOpen(true)}>
+            닉네임·비밀번호 변경
+          </button>
+        </div>
+      ) : (
+        <div className={styles.row}>
+          <label className={styles.field} htmlFor={nicknameId}>
+            닉네임
+            <input
+              id={nicknameId}
+              className={styles.input}
+              required
+              minLength={2}
+              maxLength={30}
+              value={shared.nickname}
+              onChange={(e) => shared.setNickname(e.target.value)}
+              autoComplete="nickname"
+            />
+          </label>
+          <label className={styles.field} htmlFor={passwordId}>
+            비밀번호
+            <span className={styles.fieldHint}>수정할 때 사용합니다</span>
+            <input
+              id={passwordId}
+              className={styles.input}
+              type="password"
+              required
+              minLength={4}
+              maxLength={72}
+              value={shared.password}
+              onChange={(e) => shared.setPassword(e.target.value)}
+              autoComplete="new-password"
+            />
+          </label>
+        </div>
+      )}
+
+      {!adminMode && !compact ? (
+        <div className={`${styles.field} ${styles.private}`}>
           <input
-            className={styles.input}
-            required
-            minLength={2}
-            maxLength={30}
-            value={shared.nickname}
-            onChange={(e) => shared.setNickname(e.target.value)}
-            autoComplete="nickname"
+            id={privateId}
+            type="checkbox"
+            checked={isPrivate}
+            onChange={(event) => setIsPrivate(event.target.checked)}
           />
-        </label>
-        <label className={styles.field}>
-          <span>비밀번호</span>
-          <input
-            className={styles.input}
-            type="password"
-            required
-            minLength={4}
-            maxLength={72}
-            value={shared.password}
-            onChange={(e) => shared.setPassword(e.target.value)}
-            autoComplete="new-password"
-          />
-        </label>
-      </div>
-      <label className={`${styles.field} ${styles.private}`}>
-        <input type="checkbox" checked={isPrivate} onChange={(event) => setIsPrivate(event.target.checked)} />
-        <span>비공개 (관리자만 볼 수 있음)</span>
-      </label>
-      <label className={styles.field}>
-        <span>{contentLabel}</span>
+          <label htmlFor={privateId}>비공개 (관리자만 볼 수 있음)</label>
+        </div>
+      ) : null}
+
+      <label className={styles.field} htmlFor={contentId}>
+        {compact ? null : "내용"}
         <textarea
+          id={contentId}
           ref={textareaRef}
           className={styles.textarea}
           required
@@ -363,111 +403,82 @@ function ComposeFields({
           onChange={(e) => setContent(e.target.value)}
           placeholder={contentPlaceholder}
         />
+        {showCharCount ? (
+          <span className={styles.charCount} aria-live="polite">
+            {content.length} / 5000
+          </span>
+        ) : null}
       </label>
     </>
   );
 }
 
-function CommentThread({
+function CommentItem({
   node,
+  depth,
+  parentLabel,
+  adminMode,
   shared,
   replyOpenId,
-  onToggleReply,
+  onOpenReply,
   onSubmitReply,
   onChanged,
 }: {
   node: CommentNode;
+  depth: number;
+  parentLabel?: string;
+  adminMode: boolean;
   shared: ComposeShared;
   replyOpenId: string | null;
-  onToggleReply: (id: string) => void;
-  onSubmitReply: (
-    parentId: string,
-    fields: { content: string; isPrivate: boolean },
-  ) => Promise<{ ok: true } | { ok: false; message: string }>;
+  onOpenReply: (id: string) => void;
+  onSubmitReply: (parentId: string, fields: SubmitFields) => SubmitResult;
   onChanged: () => void;
 }) {
   const author = commentAuthorLabel(node);
   const showReplyForm = replyOpenId === node.id;
+  const replyFormId = `reply-form-${node.id}`;
+  const isRoot = depth === 0;
 
   return (
-    <li className={styles.thread}>
+    <li className={isRoot ? styles.thread : styles.replyItem}>
       <CommentBody
         node={node}
-        depth={0}
+        depth={depth}
+        parentLabel={parentLabel}
         onChanged={onChanged}
-        onReply={() => onToggleReply(node.id)}
+        onReply={() => onOpenReply(node.id)}
         replyActive={showReplyForm}
+        replyFormId={replyFormId}
       />
       {showReplyForm ? (
         <InlineReplyForm
+          adminMode={adminMode}
+          formId={replyFormId}
           targetLabel={author}
           shared={shared}
-          onCancel={() => onToggleReply(node.id)}
+          onCancel={() => onOpenReply(node.id)}
           onSubmit={(fields) => onSubmitReply(node.id, fields)}
         />
       ) : null}
       {node.children.length > 0 ? (
-        <div className={styles.replies}>
-          {flattenReplies(node).map(({ node: reply, parentLabel }) => (
-            <ReplyBlock
-              key={reply.id}
-              node={reply}
-              parentLabel={parentLabel}
+        <ul className={styles.replyList} aria-label={`${author}님 댓글에 대한 답글`}>
+          {node.children.map((child) => (
+            <CommentItem
+              key={child.id}
+              node={child}
+              depth={depth + 1}
+              parentLabel={author}
+              adminMode={adminMode}
               shared={shared}
               replyOpenId={replyOpenId}
-              onToggleReply={onToggleReply}
+              onOpenReply={onOpenReply}
               onSubmitReply={onSubmitReply}
               onChanged={onChanged}
             />
           ))}
-        </div>
+        </ul>
       ) : null}
     </li>
-  );
-}
-
-function ReplyBlock({
-  node,
-  parentLabel,
-  shared,
-  replyOpenId,
-  onToggleReply,
-  onSubmitReply,
-  onChanged,
-}: {
-  node: CommentNode;
-  parentLabel: string;
-  shared: ComposeShared;
-  replyOpenId: string | null;
-  onToggleReply: (id: string) => void;
-  onSubmitReply: (
-    parentId: string,
-    fields: { content: string; isPrivate: boolean },
-  ) => Promise<{ ok: true } | { ok: false; message: string }>;
-  onChanged: () => void;
-}) {
-  const author = commentAuthorLabel(node);
-  const showReplyForm = replyOpenId === node.id;
-
-  return (
-    <div className={styles.replyBlock}>
-      <CommentBody
-        node={node}
-        depth={1}
-        parentLabel={parentLabel}
-        onChanged={onChanged}
-        onReply={() => onToggleReply(node.id)}
-        replyActive={showReplyForm}
-      />
-      {showReplyForm ? (
-        <InlineReplyForm
-          targetLabel={author}
-          shared={shared}
-          onCancel={() => onToggleReply(node.id)}
-          onSubmit={(fields) => onSubmitReply(node.id, fields)}
-        />
-      ) : null}
-    </div>
   );
 }
 
@@ -478,6 +489,7 @@ function CommentBody({
   onChanged,
   onReply,
   replyActive,
+  replyFormId,
 }: {
   node: CommentNode;
   depth: number;
@@ -485,6 +497,7 @@ function CommentBody({
   onChanged: () => void;
   onReply: () => void;
   replyActive: boolean;
+  replyFormId: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [pw, setPw] = useState("");
@@ -493,6 +506,10 @@ function CommentBody({
   const author = commentAuthorLabel(node);
   const isReply = depth > 0;
   const canReply = depth < MAX_REPLY_DEPTH;
+
+  useEffect(() => {
+    if (!editing) setEditContent(node.content);
+  }, [node.content, editing]);
 
   async function saveEdit() {
     const res = await updateGuestComment(node.id, pw, editContent);
@@ -506,27 +523,46 @@ function CommentBody({
     onChanged();
   }
 
+  const authorId = `comment-author-${node.id}`;
+  const editContentId = useId();
+  const editPwId = useId();
+
   return (
-    <article className={isReply ? styles.replyArticle : styles.rootArticle}>
+    <article
+      className={isReply ? styles.replyArticle : styles.rootArticle}
+      aria-labelledby={authorId}
+      data-depth={depth}
+    >
       <header className={styles.commentMeta}>
-        {isReply && parentLabel ? <span className={styles.mention}>@{parentLabel}</span> : null}
-        <strong>{author}</strong>
+        <div className={styles.commentAuthorRow}>
+          {isReply && parentLabel ? (
+            <span className={styles.mention} title={`${parentLabel}님에게 답글`}>
+              @{parentLabel}
+            </span>
+          ) : null}
+          <strong id={authorId} className={node.is_admin ? styles.authorAdmin : undefined}>
+            {author}
+          </strong>
+        </div>
         <time dateTime={node.created_at}>{formatDateTime(node.created_at)}</time>
       </header>
       {editing ? (
         <div className={styles.editBox}>
-          <label className={styles.field}>
-            <span>수정 내용</span>
+          <label className={styles.field} htmlFor={editContentId}>
+            수정 내용
             <textarea
+              id={editContentId}
               className={styles.textarea}
               value={editContent}
               onChange={(e) => setEditContent(e.target.value)}
               rows={3}
+              maxLength={5000}
             />
           </label>
-          <label className={styles.field}>
-            <span>비밀번호 확인</span>
+          <label className={styles.field} htmlFor={editPwId}>
+            비밀번호 확인
             <input
+              id={editPwId}
               className={styles.input}
               type="password"
               autoComplete="current-password"
@@ -545,6 +581,7 @@ function CommentBody({
                 setEditing(false);
                 setPw("");
                 setEditContent(node.content);
+                setFeedback(null);
               }}
             >
               취소
@@ -552,7 +589,7 @@ function CommentBody({
           </div>
         </div>
       ) : (
-        <p className={styles.commentBody}>{node.content}</p>
+        <div className={styles.commentBody}>{node.content}</div>
       )}
       {!editing ? (
         <div className={styles.actions}>
@@ -562,6 +599,7 @@ function CommentBody({
               className={replyActive ? `${styles.actionBtn} ${styles.actionBtnActive}` : styles.actionBtn}
               onClick={onReply}
               aria-expanded={replyActive}
+              aria-controls={replyFormId}
             >
               {replyActive ? "답글 닫기" : "답글"}
             </button>
@@ -573,7 +611,11 @@ function CommentBody({
           ) : null}
         </div>
       ) : null}
-      {feedback ? <p className={styles.feedback}>{feedback}</p> : null}
+      {feedback ? (
+        <p className={styles.feedback} role="status">
+          {feedback}
+        </p>
+      ) : null}
     </article>
   );
 }

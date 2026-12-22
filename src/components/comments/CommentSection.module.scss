@@ -1,24 +1,39 @@
 @use "@/styles/mixins" as *;
 
 .section {
-  margin-top: var(--space-8);
-  padding-top: var(--space-7);
+  margin-top: var(--gap-section);
+  padding-top: var(--gap-section);
   border-top: 1px solid var(--border);
-  max-width: var(--max-wide);
   width: 100%;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-block);
+  margin-bottom: var(--gap-page);
 
   h2 {
     @include heading;
-    font-size: 1.375rem;
-    margin: 0 0 var(--space-5);
+    font-size: var(--text-md);
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 0;
   }
+}
+
+.listWrap {
+  margin-top: var(--gap-page);
+  padding-top: var(--gap-page);
+  border-top: 1px solid var(--border);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  font-size: 0.8125rem;
+  gap: var(--gap-tight);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-secondary);
   min-width: 0;
@@ -26,52 +41,47 @@
 
 .input,
 .textarea {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  font: inherit;
-  font-weight: 400;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text-primary);
-  box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-
-  &:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-muted);
-  }
+  @include field-outlined;
+  font-size: var(--text-md);
 }
 
 .textarea {
-  resize: vertical;
-  min-height: 4.5rem;
-  line-height: 1.55;
+  height: auto;
+  min-height: 7.2rem;
+  padding: var(--space-2) var(--space-3);
+  line-height: 1.65;
+  resize: none;
 }
 
-.composeCard {
+.compose {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
-  padding: var(--space-5);
-  @include card-surface;
+  gap: var(--gap-block);
+  padding: var(--gap-block);
+  padding-bottom: var(--gap-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--control-bg);
+}
+
+.composeLead {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-tertiary);
+  font-weight: 400;
 }
 
 .composeTitle {
   margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: 600;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
 }
 
 .row {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--gap-block);
   grid-template-columns: 1fr;
 
   @media (min-width: 520px) {
@@ -79,96 +89,140 @@
   }
 }
 
+.fieldHint {
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.charCount {
+  align-self: flex-end;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.identitySummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  padding: 0.8rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--border-subtle);
+}
+
+.identityChange {
+  @include btn-outlined;
+  padding: 0.32rem 0.8rem;
+  font-size: 1.2rem;
+}
+
 .private {
   flex-direction: row !important;
   align-items: center;
-  gap: var(--space-3) !important;
+  gap: var(--space-2) !important;
   font-weight: 500;
-  cursor: pointer;
+  font-size: 1.3rem;
+  color: var(--text-secondary);
+  padding: 0.56rem 0;
+  border-top: 1px solid var(--border-subtle);
+
+  label {
+    cursor: pointer;
+    font-weight: 400;
+  }
 
   input[type="checkbox"] {
-    width: 1rem;
-    height: 1rem;
+    width: 1.4rem;
+    height: 1.4rem;
     margin: 0;
     flex-shrink: 0;
-    accent-color: var(--accent);
+    accent-color: var(--text-primary);
   }
 }
 
 .submitBtn {
+  @include btn-filled;
   align-self: flex-start;
-  padding: 0.625rem 1.25rem;
-  border: none;
-  border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-size: 0.9375rem;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  font-size: 1.4rem;
   font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-
-  &:hover:not(:disabled) {
-    filter: brightness(1.05);
-    box-shadow: var(--shadow-md);
-  }
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: wait;
-  }
+  padding: 0 1.6rem;
 }
 
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
 }
 
 .thread {
-  @include card-surface;
-  padding: var(--space-5);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border);
+
+  &:first-child {
+    padding-top: 0;
+  }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
-.rootArticle {
-  margin: 0;
-}
-
-.replies {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.replyBlock {
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--border);
-}
-
+.rootArticle,
 .replyArticle {
   margin: 0;
+}
+
+.replyList {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0 0 0 var(--space-3);
+  border-left: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.replyItem {
+  margin: 0;
+  padding: var(--space-4) 0 var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
 }
 
 .inlineForm {
   margin-top: var(--space-4);
   padding: var(--space-4);
-  border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--bg);
+  border-radius: var(--radius-md);
+  background: var(--control-bg);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
+.inlineFormHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .inlineFormTitle {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 1.3rem;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -177,51 +231,56 @@
 
   strong {
     color: var(--text-primary);
+    font-weight: 600;
   }
 }
 
 .inlineCancel {
-  margin-left: auto;
-  border: none;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  padding: var(--space-1) var(--space-2);
-
-  &:hover {
-    text-decoration: underline;
-  }
+  @include btn-outlined;
+  flex-shrink: 0;
+  font-size: 1.3rem;
+  padding: 0.4rem 0.88rem;
 }
 
 .commentMeta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-2) var(--space-3);
-  font-size: 0.875rem;
+  font-size: 1.4rem;
   margin-bottom: var(--space-2);
 
   time {
     color: var(--text-tertiary);
-    font-size: 0.8125rem;
+    font-size: 1.2rem;
     margin-left: auto;
   }
 }
 
-.mention {
-  font-size: 0.8125rem;
+.commentAuthorRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.authorAdmin {
+  color: var(--text-primary);
   font-weight: 600;
-  color: var(--accent);
+}
+
+.mention {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
 }
 
 .commentBody {
   margin: 0 0 var(--space-2);
   white-space: pre-wrap;
-  line-height: 1.65;
-  font-size: 0.9375rem;
+  line-height: 1.7;
+  font-size: 1.5rem;
   color: var(--text-primary);
 }
 
@@ -230,6 +289,10 @@
   flex-direction: column;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--control-bg);
 }
 
 .editActions {
@@ -241,80 +304,60 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .actionBtn {
-  border: none;
-  background: transparent;
-  padding: 0.35rem 0.65rem;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  @include btn-outlined;
+  font-size: 1.2rem;
   color: var(--text-secondary);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-
-  &:hover {
-    color: var(--accent);
-    background: var(--accent-muted);
-  }
+  padding: 0.48rem 0.88rem;
 }
 
 .actionBtnActive {
-  color: var(--accent);
-  background: var(--accent-muted);
+  border-color: var(--text-primary);
+  color: var(--text-primary);
   font-weight: 600;
+  background: var(--border-subtle);
 }
 
 .smallBtn {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  @include btn-outlined;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 1.6rem;
+  font-size: 1.3rem;
 }
 
 .smallBtnPrimary {
-  composes: smallBtn;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-
-  &:hover {
-    filter: brightness(1.05);
-    color: var(--on-accent);
-  }
+  @include btn-filled;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 1.6rem;
+  font-size: 1.3rem;
 }
 
 .muted {
   color: var(--text-tertiary);
-  font-size: 0.875rem;
+  font-size: 1.4rem;
   margin: var(--space-2) 0 0;
 }
 
 .feedback {
   margin: var(--space-2) 0 0;
-  font-size: 0.875rem;
+  font-size: 1.3rem;
   color: var(--success);
 }
 
 .error {
   color: var(--error);
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 1.3rem;
 }
 
 .success {
   color: var(--success);
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 1.3rem;
 }

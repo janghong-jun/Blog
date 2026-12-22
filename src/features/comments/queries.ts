@@ -120,6 +120,36 @@ export async function createGuestComment(input: {
   return { ok: true, id: data! };
 }
 
+export async function createAdminComment(input: {
+  postId: string;
+  postSlug: string;
+  parentId: string | null;
+  content: string;
+}): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+  const client = getSupabaseBrowserClient();
+  if (!client) {
+    return { ok: false, message: "Supabase가 연결되지 않았습니다." };
+  }
+  const resolvedId = (await resolvePublishedPostId(input.postSlug)) ?? input.postId;
+  if (!isUuid(resolvedId)) {
+    return { ok: false, message: "글 정보가 올바르지 않습니다. 페이지를 새로고침해 주세요." };
+  }
+  const parentId = input.parentId && isUuid(input.parentId) ? input.parentId : null;
+  const { data, error } = await client.rpc("create_admin_comment", {
+    p_post_id: resolvedId,
+    p_parent_id: parentId,
+    p_content: input.content.trim(),
+  });
+  if (error) {
+    console.error("create_admin_comment", error);
+    if (error.message.includes("not admin")) {
+      return { ok: false, message: "관리자 권한이 필요합니다. 다시 로그인해 주세요." };
+    }
+    return { ok: false, message: formatSupabaseError(error) };
+  }
+  return { ok: true, id: data as string };
+}
+
 export async function updateGuestComment(
   commentId: string,
   password: string,

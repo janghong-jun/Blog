@@ -25,8 +25,8 @@ export function PostsPagination({
       ) : (
         <span />
       )}
-      <span className={styles.pageInfo}>
-        {page} / {totalPages}
+      <span className={styles.pageInfo} aria-current="page">
+        <span className="visually-hidden">현재 페이지</span> {page} / {totalPages}
       </span>
       {page < totalPages ? (
         <button type="button" className={styles.btn} onClick={() => onPageChange?.(page + 1)}>

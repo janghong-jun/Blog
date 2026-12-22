@@ -11,10 +11,10 @@ export default function PublicLayout({
   return (
     <div className={styles.shell}>
       <a className="skip-link" href="#main-content">
-        본문으로 건너뛰기
+        본문으로 바로가기
       </a>
       <SiteHeader />
-      <main id="main-content" className={styles.main}>
+      <main id="main-content" className={styles.main} tabIndex={-1}>
         {children}
       </main>
       <SiteFooter />

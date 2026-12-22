@@ -2,35 +2,26 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: var(--space-7);
-  padding: var(--space-4) var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  font-size: 0.9375rem;
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  font-size: 1.4rem;
 }
 
 .btn {
-  padding: 0.5rem 1rem;
+  padding: 0.56rem 1.2rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: var(--radius-sm);
+  background: transparent;
   font: inherit;
-  font-weight: 600;
   color: var(--text-primary);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 
   &:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: var(--accent-muted);
+    background: var(--border-subtle);
   }
 }
 
 .pageInfo {
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: -0.02em;
+  color: var(--text-tertiary);
 }

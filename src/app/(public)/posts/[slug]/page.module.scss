@@ -1,8 +1,7 @@
 @use "@/styles/mixins" as *;
 
 .article {
-  max-width: var(--max-content);
-  margin: 0 auto;
+  width: 100%;
 }
 
 .header {
@@ -13,37 +12,29 @@
 
 .header h1 {
   @include heading;
-  font-size: clamp(1.875rem, 4.5vw, 2.5rem);
+  font-size: clamp(2.6rem, 4vw, 3.4rem);
   margin: var(--space-3) 0 var(--space-4);
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .category {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  color: var(--accent);
-  padding: 0.25rem 0.625rem;
-  background: var(--accent-muted);
-  border-radius: var(--radius-full);
+  @include tag-pill;
 }
 
 .meta {
   color: var(--text-tertiary);
-  font-size: 0.875rem;
+  font-size: 1.3rem;
 }
 
 .hero {
   width: 100%;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   margin: var(--space-5) 0 0;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
 }
 
 .content {
-  margin: var(--space-7) 0;
+  margin: var(--space-6) 0;
 }
 
 .tags {
@@ -52,19 +43,10 @@
   gap: var(--space-2);
   list-style: none;
   padding: 0;
-  font-size: 0.8125rem;
+  font-size: 1.3rem;
 
   a {
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--radius-full);
-    background: var(--border-subtle);
-    color: var(--text-secondary);
-    font-weight: 500;
-
-    &:hover {
-      background: var(--accent-muted);
-      color: var(--accent);
-    }
+    @include tag-pill;
   }
 }
 
@@ -73,35 +55,53 @@
   justify-content: space-between;
   gap: var(--space-4);
   margin: var(--space-8) 0;
-  padding: var(--space-5);
-  @include card-surface;
-  font-size: 0.9375rem;
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 1.4rem;
 
   a {
-    text-decoration: none;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     color: var(--text-primary);
+    text-decoration: none;
     max-width: 45%;
 
     &:hover {
-      color: var(--accent);
+      text-decoration: underline;
     }
   }
 
+  a:hover .adjacentIcon {
+    color: var(--icon-color-hover);
+  }
+
+  .adjacentTitle {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .next {
-    text-align: right;
     margin-left: auto;
+    flex-direction: row;
+    justify-content: flex-end;
+    text-align: right;
   }
 }
 
 .related {
   margin-bottom: var(--space-6);
-  padding: var(--space-5);
-  @include card-surface;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
 
   h2 {
     @include heading;
-    font-size: 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-secondary);
     margin-bottom: var(--space-4);
   }
 
@@ -122,9 +122,10 @@
     a {
       font-weight: 500;
       color: var(--text-primary);
+      text-decoration: none;
 
       &:hover {
-        color: var(--accent);
+        text-decoration: underline;
       }
     }
   }

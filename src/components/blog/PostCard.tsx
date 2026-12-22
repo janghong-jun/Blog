@@ -9,47 +9,36 @@ interface PostCardProps {
 }
 
 export function PostCard({ post }: PostCardProps) {
+  const date = post.published_at ?? post.created_at;
+
   return (
-    <article className={styles.card}>
-      {post.thumbnail_url ? (
-        <Link href={postViewHref(post.slug)} className={styles.thumb}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.thumbnail_url} alt="" loading="lazy" />
-        </Link>
-      ) : null}
-      <div className={styles.body}>
+    <li className={styles.item} aria-labelledby={`post-title-${post.id}`}>
+      <Link
+        href={postViewHref(post.slug)}
+        className={styles.postLink}
+        aria-labelledby={`post-title-${post.id}`}
+      >
+        <div className={styles.main}>
+          <h2 className={styles.title} id={`post-title-${post.id}`}>
+            {post.title}
+          </h2>
+          {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
+        </div>
+        {post.thumbnail_url ? (
+          <div className={styles.thumb} aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={post.thumbnail_url} alt="" loading="lazy" />
+          </div>
+        ) : null}
+      </Link>
+      <footer className={styles.meta}>
+        <time dateTime={date}>{formatDate(date)}</time>
         {post.category ? (
-          <Link
-            href={`/categories/${post.category.slug}/`}
-            className={styles.category}
-          >
+          <Link href={`/categories/${post.category.slug}/`} className={styles.pill}>
             {post.category.name}
           </Link>
         ) : null}
-        <h2 className={styles.title}>
-          <Link href={postViewHref(post.slug)}>{post.title}</Link>
-        </h2>
-        {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
-        {post.tags && post.tags.length > 0 ? (
-          <ul className={styles.tags} aria-label="태그">
-            {post.tags.map((tag) => (
-              <li key={tag.id}>
-                <Link href={`/tags/${tag.slug}/`}>#{tag.name}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <footer className={styles.meta}>
-          <time dateTime={post.published_at ?? post.created_at}>
-            {formatDate(post.published_at ?? post.created_at)}
-          </time>
-          {post.view_count > 0 ? (
-            <span aria-label={`조회수 ${post.view_count}`}>
-              · 조회 {post.view_count}
-            </span>
-          ) : null}
-        </footer>
-      </div>
-    </article>
+      </footer>
+    </li>
   );
 }

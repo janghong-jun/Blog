@@ -2,38 +2,43 @@
 
 .wrap {
   margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
 
   h2 {
     @include heading;
-    font-size: 1.375rem;
-    margin-bottom: var(--space-5);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-4);
   }
 
   ul {
     list-style: none;
     padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
   }
 
   li {
-    @include card-surface;
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: none;
+    }
   }
 }
 
 .excerpt {
   margin: 0 0 var(--space-2);
-  font-size: 0.9375rem;
+  font-size: 1.5rem;
   line-height: 1.55;
   color: var(--text-primary);
 }
 
 .meta {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 1.3rem;
   color: var(--text-tertiary);
   display: flex;
   flex-wrap: wrap;
@@ -41,5 +46,10 @@
 
   a {
     font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }

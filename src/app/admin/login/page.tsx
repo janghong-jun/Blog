@@ -42,7 +42,7 @@ function LoginForm() {
     <div className={styles.page}>
       <div className={styles.card}>
         <h1 className={styles.title}>관리자 로그인</h1>
-        <p className={styles.sub}>발행·댓글·카테고리를 관리합니다.</p>
+        <p className={styles.sub}>게시·댓글·카테고리를 관리합니다.</p>
         {!configured ? (
           <p className={styles.notice} role="status">
             Supabase 환경 변수를 설정해 주세요.

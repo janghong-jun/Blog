@@ -5,6 +5,7 @@ import { PostViewTracker } from "@/components/blog/PostViewTracker";
 import { postViewHref } from "@/lib/paths";
 import type { Post, PostWithRelations } from "@/types/database";
 import { formatDate } from "@/lib/utils/slug";
+import { IconChevronLeft, IconChevronRight } from "@/components/icons/Icon";
 import styles from "@/app/(public)/posts/[slug]/page.module.scss";
 
 interface PostArticleProps {
@@ -58,14 +59,16 @@ export function PostArticle({ post, prev = null, next = null, related = [] }: Po
         <nav className={styles.adjacent} aria-label="이전·다음 글">
           {prev ? (
             <Link href={postViewHref(prev.slug)} className={styles.prev}>
-              ← {prev.title}
+              <IconChevronLeft size={16} className={styles.adjacentIcon} />
+              <span className={styles.adjacentTitle}>{prev.title}</span>
             </Link>
           ) : (
             <span />
           )}
           {next ? (
             <Link href={postViewHref(next.slug)} className={styles.next}>
-              {next.title} →
+              <span className={styles.adjacentTitle}>{next.title}</span>
+              <IconChevronRight size={16} className={styles.adjacentIcon} />
             </Link>
           ) : null}
         </nav>
