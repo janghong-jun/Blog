@@ -76,19 +76,19 @@ function Analytics() {
       <section className={`${admin.card} ${admin.cardGrid}`}>
         <div>
           <p className={admin.stat}>{stats.today_visitors}</p>
-          <p className={admin.statLabel}>오늘 방문자</p>
+          <p className={admin.statLabel}>오늘 방문자 수</p>
         </div>
         <div>
           <p className={admin.stat}>{stats.today_visits}</p>
-          <p className={admin.statLabel}>오늘 방문 수</p>
+          <p className={admin.statLabel}>오늘 접속 횟수</p>
         </div>
         <div>
           <p className={admin.stat}>{stats.total_visitors}</p>
-          <p className={admin.statLabel}>누적 방문자</p>
+          <p className={admin.statLabel}>누적 방문자 수</p>
         </div>
         <div>
           <p className={admin.stat}>{stats.total_visits}</p>
-          <p className={admin.statLabel}>누적 방문 수</p>
+          <p className={admin.statLabel}>누적 접속 횟수</p>
         </div>
       </section>
 
@@ -97,8 +97,8 @@ function Analytics() {
           <thead>
             <tr>
               <th>날짜</th>
-              <th>방문자</th>
-              <th>방문 수</th>
+              <th>방문자 수</th>
+              <th>접속 횟수</th>
             </tr>
           </thead>
           <tbody>

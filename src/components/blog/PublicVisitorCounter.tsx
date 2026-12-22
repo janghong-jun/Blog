@@ -40,7 +40,8 @@ export function PublicVisitorCounter() {
 
   return (
     <p className={styles.counter} aria-label="방문자 통계">
-      오늘 방문자 {stats.today_visitors ?? 0}명 · 누적 방문자 {stats.total_visitors ?? 0}명
+      오늘 방문자 수 <strong>{stats.today_visitors ?? 0}</strong>명 · 누적
+      방문자 수 <strong>{stats.total_visitors ?? 0}</strong>명
     </p>
   );
 }

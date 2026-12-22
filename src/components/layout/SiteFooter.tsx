@@ -1,3 +1,4 @@
+import { PublicVisitorCounter } from "@/components/blog/PublicVisitorCounter";
 import { siteConfig } from "@/lib/env";
 import styles from "./SiteFooter.module.scss";
 
@@ -10,6 +11,7 @@ export function SiteFooter() {
         <p className={styles.copy}>
           © {year} {siteConfig.name}
         </p>
+        <PublicVisitorCounter />
       </div>
     </footer>
   );

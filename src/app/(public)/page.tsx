@@ -3,7 +3,6 @@ import { fetchPublishedPosts, fetchSetupIssue } from "@/features/posts/queries";
 import { siteConfig } from "@/lib/env";
 import { isSupabaseConfigured } from "@/lib/env";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { PublicVisitorCounter } from "@/components/blog/PublicVisitorCounter";
 import styles from "./page.module.scss";
 
 export default async function HomePage() {
@@ -45,7 +44,6 @@ export default async function HomePage() {
           전체 글 {posts.length}개
         </p>
       ) : null}
-      <PublicVisitorCounter />
     </div>
   );
 }
