@@ -6,6 +6,7 @@ import { AdminGuard } from "@/components/admin/AdminGuard";
 import admin from "@/components/admin/admin.module.scss";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { type AdminCommentRow, summarizeCommentsByPost } from "@/features/comments/admin-comments";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDateTime } from "@/lib/utils/slug";
 
 interface PostRef {
@@ -83,8 +84,8 @@ function CommentsIndex() {
               </tr>
             ) : summaries.length === 0 ? (
               <tr>
-                <td colSpan={7} className={admin.meta}>
-                  댓글이 없습니다.
+                <td colSpan={7} className={admin.tableEmpty}>
+                  <EmptyState message="댓글이 없습니다." icon="comment" />
                 </td>
               </tr>
             ) : (

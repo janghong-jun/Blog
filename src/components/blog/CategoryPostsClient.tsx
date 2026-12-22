@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PostWithRelations } from "@/types/database";
 import { PostCard } from "@/components/blog/PostCard";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function CategoryPostsClient({ categoryId }: { categoryId: string }) {
   const [posts, setPosts] = useState<PostWithRelations[]>([]);
@@ -30,7 +31,9 @@ export function CategoryPostsClient({ categoryId }: { categoryId: string }) {
   }, [categoryId]);
 
   if (loading) return <p>불러오는 중…</p>;
-  if (posts.length === 0) return <p>이 카테고리에 공개된 글이 없습니다.</p>;
+  if (posts.length === 0) {
+    return <EmptyState message="이 카테고리에 공개된 글이 없습니다." icon="file" />;
+  }
 
   return (
     <ul>

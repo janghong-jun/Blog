@@ -166,8 +166,13 @@
 
 .tableEmpty {
   height: 20rem;
+  padding: 0 !important;
   text-align: center !important;
   vertical-align: middle;
+
+  > div {
+    min-height: 20rem;
+  }
 }
 
 .tableSubRow td {

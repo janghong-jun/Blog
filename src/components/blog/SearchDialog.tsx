@@ -51,7 +51,7 @@ export function SearchDialog({ open, onClose, returnFocusRef, dialogId }: Search
             <IconClose size={18} inheritColor />
           </button>
         </header>
-        <SearchPanel inputRef={initialFocusRef} onResultNavigate={onClose} />
+        <SearchPanel inputRef={initialFocusRef} onResultNavigate={onClose} compactEmpty />
         <p id={hintId} className={styles.hint}>
           <kbd>Esc</kbd> 로 닫기 · <kbd>Ctrl</kbd>+<kbd>K</kbd> 로 다시 열기
         </p>

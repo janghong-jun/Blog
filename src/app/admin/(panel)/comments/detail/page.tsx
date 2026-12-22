@@ -15,6 +15,7 @@ import {
 } from "@/features/comments/admin-comments";
 import type { CommentStatus } from "@/types/database";
 import { commentAuthorLabel, commentStatusLabel } from "@/lib/utils/comment-display";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDateTime } from "@/lib/utils/slug";
 
 function CommentsDetailInner() {
@@ -162,7 +163,7 @@ function CommentsDetailInner() {
       {loading ? (
         <p className={styles.empty}>불러오는 중…</p>
       ) : threaded.length === 0 ? (
-        <p className={styles.empty}>표시할 댓글이 없습니다.</p>
+        <EmptyState message="표시할 댓글이 없습니다." icon="comment" />
       ) : (
         <ul className={styles.list}>
           {threaded.map(({ comment: row, depth }) => (

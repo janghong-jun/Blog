@@ -110,3 +110,40 @@ export function IconArrowLeft(props: IconProps) {
     </Icon>
   );
 }
+
+export function IconInbox(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 8h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" />
+      <path d="M4 8l2.2-3.2A2 2 0 0 1 7.8 4h8.4a2 2 0 0 1 1.6.8L20 8" />
+      <path d="M4 13h4.2a2 2 0 0 0 1.8 1.2h4a2 2 0 0 0 1.8-1.2H20" />
+    </Icon>
+  );
+}
+
+export function IconMessage(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+    </Icon>
+  );
+}
+
+export function IconFile(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+      <path d="M14 3v5h5" />
+    </Icon>
+  );
+}
+
+export function IconImage(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.5" />
+      <path d="M21 16l-5.5-5.5L7 19" />
+    </Icon>
+  );
+}

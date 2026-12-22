@@ -20,24 +20,26 @@ export function PostArticle({ post, prev = null, next = null, related = [] }: Po
     <article className={styles.article}>
       <PostViewTracker postId={post.id} />
       <header className={styles.header}>
-        {post.category ? (
-          <Link href={`/categories/${post.category.slug}/`} className={styles.category}>
-            {post.category.name}
-          </Link>
-        ) : null}
-        <h1>{post.title}</h1>
-        <p className={styles.meta}>
-          <time dateTime={post.published_at ?? post.created_at}>
-            {formatDate(post.published_at ?? post.created_at)}
-          </time>
-          {post.updated_at !== post.created_at ? (
-            <>
-              {" "}
-              · 수정 {formatDate(post.updated_at)}
-            </>
+        <div className={styles.headerMain}>
+          {post.category ? (
+            <Link href={`/categories/${post.category.slug}/`} className={styles.category}>
+              {post.category.name}
+            </Link>
           ) : null}
-          {post.view_count > 0 ? <> · 조회 {post.view_count}</> : null}
-        </p>
+          <h1>{post.title}</h1>
+          <p className={styles.meta}>
+            <time dateTime={post.published_at ?? post.created_at}>
+              {formatDate(post.published_at ?? post.created_at)}
+            </time>
+            {post.updated_at !== post.created_at ? (
+              <>
+                {" "}
+                · 수정 {formatDate(post.updated_at)}
+              </>
+            ) : null}
+            {post.view_count > 0 ? <> · 조회 {post.view_count}</> : null}
+          </p>
+        </div>
         {post.thumbnail_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className={styles.hero} src={post.thumbnail_url} alt="" />

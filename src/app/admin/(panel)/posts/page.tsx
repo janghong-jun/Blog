@@ -8,6 +8,7 @@ import admin from "@/components/admin/admin.module.scss";
 import { deletePost, fetchAdminPosts } from "@/features/posts/admin";
 import type { Post } from "@/types/database";
 import { postStatusLabel } from "@/lib/utils/post-status";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDateTime } from "@/lib/utils/slug";
 
 export default function AdminPostsPage() {
@@ -103,8 +104,8 @@ function PostsList() {
               </tr>
             ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={4} className={`${admin.meta} ${admin.tableEmpty}`}>
-                  글이 없습니다.
+                <td colSpan={4} className={admin.tableEmpty}>
+                  <EmptyState message="글이 없습니다." icon="file" />
                 </td>
               </tr>
             ) : (

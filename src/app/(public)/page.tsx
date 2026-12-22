@@ -2,6 +2,7 @@ import { PostCard } from "@/components/blog/PostCard";
 import { fetchPublishedPosts, fetchSetupIssue } from "@/features/posts/queries";
 import { siteConfig } from "@/lib/env";
 import { isSupabaseConfigured } from "@/lib/env";
+import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "./page.module.scss";
 
 export default async function HomePage() {
@@ -29,7 +30,7 @@ export default async function HomePage() {
       </header>
 
       {posts.length === 0 ? (
-        <p className={styles.empty}>아직 공개된 글이 없습니다.</p>
+        <EmptyState message="아직 공개된 글이 없습니다." icon="file" />
       ) : (
         <ul className={styles.list} aria-label="글 목록">
           {posts.map((post) => (

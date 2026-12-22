@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Json } from "@/types/database";
 import { CodeCopyButton } from "@/components/editor/CodeCopyButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "./TiptapRenderer.module.scss";
 
 interface Node {
@@ -179,7 +180,7 @@ function renderNode(node: Node, key: string): ReactNode {
 export function TiptapStatic({ content }: { content: Json }) {
   const node = asNode(content);
   if (!node || !node.content || node.content.length === 0) {
-    return <p className={styles.empty}>본문이 없습니다.</p>;
+    return <EmptyState message="본문이 없습니다." icon="file" compact />;
   }
   return <div className={styles.prose}>{renderNode(node, "doc")}</div>;
 }

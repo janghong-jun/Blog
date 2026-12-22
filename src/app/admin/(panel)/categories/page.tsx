@@ -7,6 +7,7 @@ import admin from "@/components/admin/admin.module.scss";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Category } from "@/types/database";
 import { slugify } from "@/lib/utils/slug";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function AdminCategoriesPage() {
   return (
@@ -134,23 +135,31 @@ function CategoriesAdmin() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <td>{row.name}</td>
-                <td className={admin.meta}>{row.slug}</td>
-                <td>{counts[row.id] ?? 0}</td>
-                <td>
-                  <div className={admin.actions}>
-                    <button type="button" className={admin.btn} onClick={() => setEditing(row)}>
-                      수정
-                    </button>
-                    <button type="button" className={admin.btnDanger} onClick={() => void remove(row)}>
-                      삭제
-                    </button>
-                  </div>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={4} className={admin.tableEmpty}>
+                  <EmptyState message="카테고리가 없습니다." icon="inbox" />
                 </td>
               </tr>
-            ))}
+            ) : (
+              rows.map((row) => (
+                <tr key={row.id}>
+                  <td>{row.name}</td>
+                  <td className={admin.meta}>{row.slug}</td>
+                  <td>{counts[row.id] ?? 0}</td>
+                  <td>
+                    <div className={admin.actions}>
+                      <button type="button" className={admin.btn} onClick={() => setEditing(row)}>
+                        수정
+                      </button>
+                      <button type="button" className={admin.btnDanger} onClick={() => void remove(row)}>
+                        삭제
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

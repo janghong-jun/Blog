@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PostWithRelations } from "@/types/database";
 import { PostCard } from "@/components/blog/PostCard";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export function TagPostsClient({ tagSlug }: { tagSlug: string }) {
   const [posts, setPosts] = useState<PostWithRelations[]>([]);
@@ -49,7 +50,7 @@ export function TagPostsClient({ tagSlug }: { tagSlug: string }) {
   }, [tagSlug]);
 
   if (loading) return <p>불러오는 중…</p>;
-  if (posts.length === 0) return <p>이 태그의 글이 없습니다.</p>;
+  if (posts.length === 0) return <EmptyState message="이 태그의 글이 없습니다." icon="file" />;
 
   return (
     <ul>

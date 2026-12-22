@@ -5,6 +5,7 @@ import { PostCard } from "@/components/blog/PostCard";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PostWithRelations } from "@/types/database";
 import { PostsPagination } from "@/components/blog/PostsPagination";
+import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "./PostsListClient.module.scss";
 
 const PAGE_SIZE = 10;
@@ -72,7 +73,7 @@ export function PostsListClient() {
 
   if (loading) return <p className={styles.status}>불러오는 중…</p>;
   if (posts.length === 0) {
-    return <p className={styles.status}>아직 공개된 글이 없습니다.</p>;
+    return <EmptyState message="아직 공개된 글이 없습니다." icon="file" />;
   }
 
   return (

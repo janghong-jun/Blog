@@ -20,6 +20,7 @@ import {
 import type { Category, PostStatus } from "@/types/database";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/admin/Toast";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { tiptapDocToHtml } from "@/lib/content/tiptap";
 import tiptapStyles from "@/components/editor/TiptapRenderer.module.scss";
 import admin from "./admin.module.scss";
@@ -216,29 +217,6 @@ export function PostEditor({ postId }: PostEditorProps) {
             Tiptap 리치 에디터로 작성합니다. 아래 상태(미게시/게시)에 맞춰 등록·수정합니다.
           </p>
         </div>
-        <div className={admin.actions}>
-          <Link href="/admin/posts/" className={admin.btnGhost}>
-            목록
-          </Link>
-          {isEditing ? (
-            <button
-              type="button"
-              className={admin.btnDanger}
-              disabled={saving}
-              onClick={() => void onDelete()}
-            >
-              삭제
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className={admin.btnPrimary}
-            disabled={saving}
-            onClick={() => void persist()}
-          >
-            {saving ? "처리 중…" : isEditing ? "수정" : "등록"}
-          </button>
-        </div>
       </header>
 
       {form.status === "published" && form.slug ? (
@@ -380,7 +358,7 @@ export function PostEditor({ postId }: PostEditorProps) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={form.thumbnail_url} alt="썸네일 미리보기" />
                 ) : (
-                  <p className={admin.meta}>등록된 이미지가 없습니다.</p>
+                  <EmptyState message="등록된 이미지가 없습니다." icon="image" compact />
                 )}
               </div>
               <div className={styles.thumbActions}>
@@ -426,6 +404,30 @@ export function PostEditor({ postId }: PostEditorProps) {
       <p className={admin.meta}>
         GitHub Pages에 반영하려면 등록·수정 후 저장소에 푸시해 Actions 빌드가 돌아가야 합니다.
       </p>
+
+      <div className={styles.formActions}>
+        <Link href="/admin/posts/" className={admin.btnGhost}>
+          목록
+        </Link>
+        {isEditing ? (
+          <button
+            type="button"
+            className={admin.btnDanger}
+            disabled={saving}
+            onClick={() => void onDelete()}
+          >
+            삭제
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className={admin.btnPrimary}
+          disabled={saving}
+          onClick={() => void persist()}
+        >
+          {saving ? "처리 중…" : isEditing ? "수정" : "등록"}
+        </button>
+      </div>
     </div>
   );
 }

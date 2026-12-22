@@ -21,6 +21,7 @@ import {
 import { useAdminAuth } from "@/features/auth/useAdminAuth";
 import { commentAuthorLabel } from "@/lib/utils/comment-display";
 import { formatDateTime } from "@/lib/utils/slug";
+import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "./CommentSection.module.scss";
 
 interface CommentSectionProps {
@@ -126,7 +127,7 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
             댓글을 불러오는 중…
           </p>
         ) : tree.length === 0 ? (
-          <p className={styles.muted}>첫 댓글을 남겨 보세요.</p>
+          <EmptyState message="댓글이 없습니다." icon="comment" />
         ) : (
           <ul className={styles.list}>
             {tree.map((node) => (

@@ -5,6 +5,7 @@ import { AdminGuard } from "@/components/admin/AdminGuard";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { slugify } from "@/lib/utils/slug";
 import type { Tag } from "@/types/database";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface TagRow extends Tag {
   count: number;
@@ -103,39 +104,43 @@ function TagsAdmin() {
         </label>
         <button type="submit">추가</button>
       </form>
-      <ul>
-        {rows.map((row) => (
-          <li key={row.id}>
-            {editing === row.id ? (
-              <>
-                <input value={editName} onChange={(event) => setEditName(event.target.value)} />
-                <button type="button" onClick={() => void save(row.id)}>
-                  저장
-                </button>
-                <button type="button" onClick={() => setEditing(null)}>
-                  취소
-                </button>
-              </>
-            ) : (
-              <>
-                {row.name} ({row.slug}) · 글 {row.count}개{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditing(row.id);
-                    setEditName(row.name);
-                  }}
-                >
-                  수정
-                </button>
-                <button type="button" onClick={() => void remove(row)}>
-                  삭제
-                </button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+      {rows.length === 0 ? (
+        <EmptyState message="태그가 없습니다." icon="inbox" />
+      ) : (
+        <ul>
+          {rows.map((row) => (
+            <li key={row.id}>
+              {editing === row.id ? (
+                <>
+                  <input value={editName} onChange={(event) => setEditName(event.target.value)} />
+                  <button type="button" onClick={() => void save(row.id)}>
+                    저장
+                  </button>
+                  <button type="button" onClick={() => setEditing(null)}>
+                    취소
+                  </button>
+                </>
+              ) : (
+                <>
+                  {row.name} ({row.slug}) · 글 {row.count}개{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditing(row.id);
+                      setEditName(row.name);
+                    }}
+                  >
+                    수정
+                  </button>
+                  <button type="button" onClick={() => void remove(row)}>
+                    삭제
+                  </button>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

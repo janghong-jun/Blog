@@ -6,6 +6,7 @@ import { AdminGuard } from "@/components/admin/AdminGuard";
 import admin from "@/components/admin/admin.module.scss";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils/slug";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function AdminDashboardPage() {
   return (
@@ -94,37 +95,37 @@ function Dashboard() {
         <h2 className={admin.pageTitle} style={{ fontSize: "1.125rem" }}>
           최근 글
         </h2>
-        <ul className={admin.linkList}>
-          {recentPosts.length === 0 ? (
-            <li className={admin.meta}>아직 글이 없습니다.</li>
-          ) : (
-            recentPosts.map((p) => (
+        {recentPosts.length === 0 ? (
+          <EmptyState message="아직 글이 없습니다." icon="file" compact />
+        ) : (
+          <ul className={admin.linkList}>
+            {recentPosts.map((p) => (
               <li key={p.id}>
                 <Link href={`/admin/posts/edit/?id=${p.id}`}>{p.title}</Link>
                 <span className={admin.meta}> · {formatDateTime(p.updated_at)}</span>
               </li>
-            ))
-          )}
-        </ul>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className={admin.card}>
         <h2 className={admin.pageTitle} style={{ fontSize: "1.125rem" }}>
           최근 댓글
         </h2>
-        <ul className={admin.linkList}>
-          {recentComments.length === 0 ? (
-            <li className={admin.meta}>댓글이 없습니다.</li>
-          ) : (
-            recentComments.map((c) => (
+        {recentComments.length === 0 ? (
+          <EmptyState message="댓글이 없습니다." icon="comment" compact />
+        ) : (
+          <ul className={admin.linkList}>
+            {recentComments.map((c) => (
               <li key={c.id}>
                 <strong>{c.nickname}</strong>: {c.content.slice(0, 48)}
                 {c.content.length > 48 ? "…" : ""}
                 <span className={admin.meta}> · {formatDateTime(c.created_at)}</span>
               </li>
-            ))
-          )}
-        </ul>
+            ))}
+          </ul>
+        )}
         {stats.hidden > 0 ? (
           <p style={{ marginTop: "var(--space-4)" }}>
             <Link href="/admin/comments/">숨긴 댓글 {stats.hidden}건 보기 →</Link>

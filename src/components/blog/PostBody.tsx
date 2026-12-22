@@ -2,6 +2,7 @@ import type { Json } from "@/types/database";
 import { contentJsonToHtml, isTiptapDoc } from "@/lib/content/html";
 import { TiptapStatic } from "@/components/editor/TiptapStatic";
 import tiptapStyles from "@/components/editor/TiptapRenderer.module.scss";
+import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "./PostBody.module.scss";
 
 export function PostBody({ content }: { content: Json }) {
@@ -17,5 +18,5 @@ export function PostBody({ content }: { content: Json }) {
   if (isTiptapDoc(content)) {
     return <TiptapStatic content={content} />;
   }
-  return <p className={styles.empty}>본문이 없습니다.</p>;
+  return <EmptyState message="본문이 없습니다." icon="file" compact />;
 }

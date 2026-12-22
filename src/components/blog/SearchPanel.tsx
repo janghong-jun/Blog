@@ -6,18 +6,21 @@ import { postViewHref } from "@/lib/paths";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Post } from "@/types/database";
 import { formatDate } from "@/lib/utils/slug";
+import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "./SearchPanel.module.scss";
 
 interface SearchPanelProps {
   autoFocus?: boolean;
   inputRef?: RefObject<HTMLInputElement | null>;
   onResultNavigate?: () => void;
+  compactEmpty?: boolean;
 }
 
 export function SearchPanel({
   autoFocus = false,
   inputRef: inputRefProp,
   onResultNavigate,
+  compactEmpty = false,
 }: SearchPanelProps) {
   const inputId = useId();
   const statusId = useId();
@@ -110,9 +113,11 @@ export function SearchPanel({
         </p>
       ) : null}
       {searched && results.length === 0 && !error ? (
-        <p className={styles.empty} role="status">
-          「{query.trim()}」에 맞는 글이 없습니다.
-        </p>
+        <EmptyState
+          message={`「${query.trim()}」에 맞는 글이 없습니다.`}
+          icon="search"
+          compact={compactEmpty}
+        />
       ) : null}
 
       {results.length > 0 ? (

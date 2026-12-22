@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import { uploadMedia } from "@/features/posts/admin";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface MediaFile {
   name: string;
@@ -107,7 +108,7 @@ function MediaAdmin() {
         목록 새로고침
       </button>
       {error ? <p role="alert">{error}</p> : null}
-      {files.length === 0 ? <p>업로드된 이미지가 없습니다.</p> : null}
+      {files.length === 0 ? <EmptyState message="업로드된 이미지가 없습니다." icon="image" /> : null}
       <ul>
         {files.map((file) => (
           <li key={file.name}>
