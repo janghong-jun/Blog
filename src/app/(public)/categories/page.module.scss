@@ -1,19 +1,15 @@
-@use "@/styles/mixins" as *;
+@use "@/styles/archive-page" as archive;
 
-.title {
-  @include heading;
-  font-size: 1.8rem;
-  font-weight: 600;
-  margin: 0 0 var(--space-5);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border);
-  color: var(--text-secondary);
+.page {
+  @include archive.page;
+}
+
+.header h1 {
+  @include archive.title;
 }
 
 .lead {
-  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  @include archive.lead;
 }
 
 .list {
@@ -33,14 +29,33 @@
     font-weight: 500;
 
     &:hover {
-      text-decoration: underline;
+      text-decoration: none;
+
+      .name {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
     }
   }
 }
 
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .name {
-  display: block;
   font-size: 1.6rem;
+}
+
+.count {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
 }
 
 .desc {

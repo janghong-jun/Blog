@@ -15,6 +15,39 @@ export async function fetchCategories(): Promise<Category[]> {
   return (data ?? []) as Category[];
 }
 
+export interface CategoryWithCount extends Category {
+  postCount: number;
+}
+
+export async function fetchCategoriesWithCounts(): Promise<CategoryWithCount[]> {
+  const client = createSupabaseClient();
+  if (!client) return [];
+
+  const [{ data: categories, error }, { data: posts, error: postsError }] = await Promise.all([
+    client.from("categories").select("*").order("sort_order", { ascending: true }),
+    client.from("posts").select("category_id").eq("status", "published"),
+  ]);
+
+  if (error) {
+    console.error("fetchCategoriesWithCounts", error.message);
+    return [];
+  }
+  if (postsError) {
+    console.error("fetchCategoriesWithCounts posts", postsError.message);
+  }
+
+  const counts = new Map<string, number>();
+  for (const post of posts ?? []) {
+    if (!post.category_id) continue;
+    counts.set(post.category_id, (counts.get(post.category_id) ?? 0) + 1);
+  }
+
+  return ((categories ?? []) as Category[]).map((cat) => ({
+    ...cat,
+    postCount: counts.get(cat.id) ?? 0,
+  }));
+}
+
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
   const client = createSupabaseClient();
   if (!client) return null;
