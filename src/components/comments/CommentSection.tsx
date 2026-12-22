@@ -96,6 +96,20 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
       return { ok: false, message: "잠시 후 다시 시도해 주세요. (30초 제한)" };
     }
 
+    if (
+      !adminComposer &&
+      comments.some(
+        (comment) =>
+          comment.nickname.trim().toLocaleLowerCase() ===
+          nickname.trim().toLocaleLowerCase(),
+      )
+    ) {
+      return {
+        ok: false,
+        message: "이미 사용 중인 닉네임입니다. 다른 닉네임을 사용해 주세요.",
+      };
+    }
+
     const result = adminComposer
       ? await createAdminComment({
           postId,
@@ -221,6 +235,9 @@ function RootComposeForm({
         }
         showCharCount
       />
+      <button type="submit" className={styles.submitBtn} disabled={saving}>
+        {saving ? "등록 중…" : "등록"}
+      </button>
       {error ? (
         <p className={styles.error} role="alert">
           {error}
@@ -231,9 +248,6 @@ function RootComposeForm({
           {message}
         </p>
       ) : null}
-      <button type="submit" className={styles.submitBtn} disabled={saving}>
-        {saving ? "등록 중…" : "등록"}
-      </button>
     </form>
   );
 }
@@ -315,14 +329,14 @@ function InlineReplyForm({
         compact
         showCharCount
       />
+      <button type="submit" className={styles.submitBtn} disabled={saving}>
+        {saving ? "등록 중…" : "답글 등록"}
+      </button>
       {error ? (
         <p className={styles.error} role="alert">
           {error}
         </p>
       ) : null}
-      <button type="submit" className={styles.submitBtn} disabled={saving}>
-        {saving ? "등록 중…" : "답글 등록"}
-      </button>
     </form>
   );
 }

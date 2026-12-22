@@ -27,7 +27,9 @@ export function commentErrorMessage(message: string): string {
   if (message.includes("rate limited")) {
     return "댓글을 너무 자주 작성했습니다. 잠시 후 다시 시도해 주세요.";
   }
-  if (message.includes("duplicate")) return "같은 내용의 댓글이 이미 있습니다.";
+  if (message.includes("nickname already exists")) {
+    return "이미 사용 중인 닉네임입니다. 다른 닉네임을 사용해 주세요.";
+  }
   if (message.includes("invalid nickname")) {
     return "닉네임은 2자 이상 30자 이하로 입력해 주세요.";
   }

@@ -156,6 +156,20 @@
   padding: 0 1.6rem;
 }
 
+.error,
+.success {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+.success {
+  color: var(--success);
+}
+
 .list {
   list-style: none;
   margin: 0;
@@ -353,16 +367,4 @@
   margin: var(--space-2) 0 0;
   font-size: 1.3rem;
   color: var(--success);
-}
-
-.error {
-  color: var(--error);
-  margin: 0;
-  font-size: 1.3rem;
-}
-
-.success {
-  color: var(--success);
-  margin: 0;
-  font-size: 1.3rem;
 }

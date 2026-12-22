@@ -107,7 +107,6 @@ export async function createGuestComment(input: {
 
   const { data, error } = await rpcCreateGuestComment(client, variants);
   if (error) {
-    console.error("create_guest_comment", error);
     if (isRpcSignatureMismatch(error)) {
       return {
         ok: false,

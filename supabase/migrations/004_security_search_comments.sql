@@ -235,22 +235,10 @@
 
     IF EXISTS (
       SELECT 1 FROM public.comments
-      WHERE post_id = v_post_id
-        AND nickname = trim(p_nickname)
-        AND created_at > now() - interval '30 seconds'
+      WHERE lower(btrim(nickname)) = lower(btrim(p_nickname))
         AND status <> 'deleted'
     ) THEN
-      RAISE EXCEPTION 'rate limited';
-    END IF;
-
-    IF EXISTS (
-      SELECT 1 FROM public.comments
-      WHERE post_id = v_post_id
-        AND content = trim(p_content)
-        AND created_at > now() - interval '1 day'
-        AND status <> 'deleted'
-    ) THEN
-      RAISE EXCEPTION 'duplicate comment';
+      RAISE EXCEPTION 'nickname already exists';
     END IF;
 
     INSERT INTO public.comments (
