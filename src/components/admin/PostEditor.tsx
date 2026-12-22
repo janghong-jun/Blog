@@ -91,7 +91,11 @@ export function PostEditor({ postId }: PostEditorProps) {
       return;
     }
     (async () => {
-      const { data: post, error } = await client.from("posts").select("*").eq("id", postId).single();
+      const { data: post, error } = await client
+        .from("posts")
+        .select("*")
+        .eq("id", postId)
+        .single();
       if (error || !post) {
         toast("글을 불러오지 못했습니다.", "error");
         setReady(true);
@@ -99,13 +103,16 @@ export function PostEditor({ postId }: PostEditorProps) {
       }
       const htmlStored = contentJsonToHtml(post.content);
       const fromTiptap = htmlStored === null && isTiptapDoc(post.content);
-      const htmlBody = htmlStored ?? (fromTiptap ? tiptapDocToHtml(post.content) : "");
+      const htmlBody =
+        htmlStored ?? (fromTiptap ? tiptapDocToHtml(post.content) : "");
       const next: PostFormState = {
         id: post.id,
         title: post.title,
         slug: post.slug,
         excerpt:
-          post.excerpt && excerptCopiesBody(post.excerpt, post.content) ? "" : (post.excerpt ?? ""),
+          post.excerpt && excerptCopiesBody(post.excerpt, post.content)
+            ? ""
+            : (post.excerpt ?? ""),
         htmlBody,
         thumbnail_url: post.thumbnail_url ?? "",
         category_id: post.category_id ?? "",
@@ -123,39 +130,37 @@ export function PostEditor({ postId }: PostEditorProps) {
   const isEditing = Boolean(form.id ?? postId);
 
   const persist = useCallback(async () => {
-      setSaving(true);
-      const payload: PostFormState = {
-        ...form,
-        published_at:
-          form.status === "published"
-            ? form.published_at || new Date().toISOString()
-            : form.published_at,
-      };
-      if (!payload.htmlBody.trim() && !payload.title.trim()) {
-        toast("제목 또는 본문을 입력해 주세요.", "error");
-        setSaving(false);
-        return;
-      }
-      const result = await savePost({ ...payload, id: payload.id ?? postId });
+    setSaving(true);
+    const payload: PostFormState = {
+      ...form,
+      published_at:
+        form.status === "published"
+          ? form.published_at || new Date().toISOString()
+          : form.published_at,
+    };
+    if (!payload.htmlBody.trim() && !payload.title.trim()) {
+      toast("제목 또는 본문을 입력해 주세요.", "error");
       setSaving(false);
-      if (!result.ok) {
-        toast(result.error ?? "등록·수정에 실패했습니다.", "error");
-        return;
-      }
-      dirtyRef.current = false;
-      const wasNew = !isEditing;
-      setForm((current) => ({
-        ...current,
-        id: result.id ?? current.id,
-        updated_at: result.updated_at ?? current.updated_at,
-        status: payload.status,
-        published_at: payload.published_at,
-      }));
-      toast(wasNew ? "등록했습니다." : "수정했습니다.", "success");
-      router.push("/admin/posts/");
-    },
-    [form, isEditing, postId, router, toast],
-  );
+      return;
+    }
+    const result = await savePost({ ...payload, id: payload.id ?? postId });
+    setSaving(false);
+    if (!result.ok) {
+      toast(result.error ?? "등록·수정에 실패했습니다.", "error");
+      return;
+    }
+    dirtyRef.current = false;
+    const wasNew = !isEditing;
+    setForm((current) => ({
+      ...current,
+      id: result.id ?? current.id,
+      updated_at: result.updated_at ?? current.updated_at,
+      status: payload.status,
+      published_at: payload.published_at,
+    }));
+    toast(wasNew ? "등록했습니다." : "수정했습니다.", "success");
+    router.push("/admin/posts/");
+  }, [form, isEditing, postId, router, toast]);
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => {
@@ -183,7 +188,10 @@ export function PostEditor({ postId }: PostEditorProps) {
     if (thumbInputRef.current) thumbInputRef.current.value = "";
   }
 
-  function patch<K extends keyof PostFormState>(key: K, value: PostFormState[K]) {
+  function patch<K extends keyof PostFormState>(
+    key: K,
+    value: PostFormState[K],
+  ) {
     dirtyRef.current = true;
     setForm((current) => ({ ...current, [key]: value }));
   }
@@ -191,7 +199,8 @@ export function PostEditor({ postId }: PostEditorProps) {
   async function onDelete() {
     const id = form.id ?? postId;
     if (!id) return;
-    if (!window.confirm(`「${form.title || "이 글"}」을(를) 삭제할까요?`)) return;
+    if (!window.confirm(`「${form.title || "이 글"}」을(를) 삭제할까요?`))
+      return;
     setSaving(true);
     const result = await deletePost(id);
     setSaving(false);
@@ -216,7 +225,8 @@ export function PostEditor({ postId }: PostEditorProps) {
         <div>
           <h1 className={admin.pageTitle}>{form.id ? "글 수정" : "새 글"}</h1>
           <p className={admin.lead}>
-            Tiptap 리치 에디터로 작성합니다. 아래 상태(미게시/게시)에 맞춰 등록·수정합니다.
+            Tiptap 리치 에디터로 작성합니다. 아래 상태(미게시/게시)에 맞춰
+            등록·수정합니다.
           </p>
         </div>
       </header>
@@ -224,7 +234,11 @@ export function PostEditor({ postId }: PostEditorProps) {
       {form.status === "published" && form.slug ? (
         <p className={admin.meta}>
           게시 링크:{" "}
-          <Link href={postViewHref(form.slug)} target="_blank" rel="noopener noreferrer">
+          <Link
+            href={postViewHref(form.slug)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             글 보기
           </Link>
         </p>
@@ -275,7 +289,9 @@ export function PostEditor({ postId }: PostEditorProps) {
         {preview ? (
           <div
             className={`${styles.previewBox} ${tiptapStyles.prose} ${styles.preview}`}
-            dangerouslySetInnerHTML={{ __html: form.htmlBody || "<p>(비어 있음)</p>" }}
+            dangerouslySetInnerHTML={{
+              __html: form.htmlBody || "<p>(비어 있음)</p>",
+            }}
           />
         ) : editSource ? (
           <textarea
@@ -310,7 +326,9 @@ export function PostEditor({ postId }: PostEditorProps) {
             <select
               className={admin.select}
               value={form.status}
-              onChange={(event) => patch("status", event.target.value as PostStatus)}
+              onChange={(event) =>
+                patch("status", event.target.value as PostStatus)
+              }
             >
               <option value="draft">미게시</option>
               <option value="published">게시</option>
@@ -360,7 +378,11 @@ export function PostEditor({ postId }: PostEditorProps) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={form.thumbnail_url} alt="썸네일 미리보기" />
                 ) : (
-                  <EmptyState message="등록된 이미지가 없습니다." icon="image" compact />
+                  <EmptyState
+                    message="등록된 이미지가 없습니다."
+                    icon="image"
+                    compact
+                  />
                 )}
               </div>
               <div className={styles.thumbActions}>
@@ -375,10 +397,18 @@ export function PostEditor({ postId }: PostEditorProps) {
                       if (file) void onThumbnailUpload(file);
                     }}
                   />
-                  {uploadingThumb ? "업로드 중…" : form.thumbnail_url ? "이미지 변경" : "이미지 등록"}
+                  {uploadingThumb
+                    ? "업로드 중…"
+                    : form.thumbnail_url
+                      ? "이미지 변경"
+                      : "이미지 등록"}
                 </label>
                 {form.thumbnail_url ? (
-                  <button type="button" className={admin.btn} onClick={clearThumbnail}>
+                  <button
+                    type="button"
+                    className={admin.btn}
+                    onClick={clearThumbnail}
+                  >
                     제거
                   </button>
                 ) : null}
@@ -394,7 +424,9 @@ export function PostEditor({ postId }: PostEditorProps) {
                 onChange={(event) =>
                   patch(
                     "published_at",
-                    event.target.value ? new Date(event.target.value).toISOString() : "",
+                    event.target.value
+                      ? new Date(event.target.value).toISOString()
+                      : "",
                   )
                 }
               />
@@ -402,10 +434,6 @@ export function PostEditor({ postId }: PostEditorProps) {
           </div>
         ) : null}
       </div>
-
-      <p className={admin.meta}>
-        GitHub Pages에 반영하려면 등록·수정 후 저장소에 푸시해 Actions 빌드가 돌아가야 합니다.
-      </p>
 
       <div className={styles.formActions}>
         <Link href="/admin/posts/" className={admin.btnGhost}>
