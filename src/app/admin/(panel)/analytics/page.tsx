@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import admin from "@/components/admin/admin.module.scss";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { VisitorChart } from "@/components/admin/VisitorChart";
 
 interface DailyStat {
   day: string;
@@ -91,6 +92,8 @@ function Analytics() {
           <p className={admin.statLabel}>누적 접속 횟수</p>
         </div>
       </section>
+
+      {stats.recent.length > 0 ? <VisitorChart rows={stats.recent} /> : null}
 
       <section className={admin.tableWrap}>
         <table className={admin.table}>

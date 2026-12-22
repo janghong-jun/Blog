@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { CommentPublic } from "@/types/database";
 import {
   createAdminComment,
@@ -70,7 +77,12 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
 
   const tree = useMemo(() => buildCommentTree(comments), [comments]);
   const totalCount = comments.length;
-  const shared: ComposeShared = { nickname, setNickname, password, setPassword };
+  const shared: ComposeShared = {
+    nickname,
+    setNickname,
+    password,
+    setPassword,
+  };
 
   function openReply(commentId: string) {
     setReplyOpenId((prev) => (prev === commentId ? null : commentId));
@@ -139,7 +151,9 @@ export function CommentSection({ postId, postSlug }: CommentSectionProps) {
                 shared={shared}
                 replyOpenId={replyOpenId}
                 onOpenReply={openReply}
-                onSubmitReply={(parentId, fields) => submitComment(parentId, fields)}
+                onSubmitReply={(parentId, fields) =>
+                  submitComment(parentId, fields)
+                }
                 onChanged={load}
               />
             ))}
@@ -182,7 +196,11 @@ function RootComposeForm({
   }
 
   return (
-    <form className={styles.compose} onSubmit={handleSubmit} aria-labelledby={formTitleId}>
+    <form
+      className={styles.compose}
+      onSubmit={handleSubmit}
+      aria-labelledby={formTitleId}
+    >
       <h3 id={formTitleId} className={styles.composeTitle}>
         {adminMode ? "관리자 댓글" : "댓글 작성"}
       </h3>
@@ -198,7 +216,9 @@ function RootComposeForm({
         setContent={setContent}
         isPrivate={isPrivate}
         setIsPrivate={setIsPrivate}
-        contentPlaceholder={adminMode ? "관리자 답변을 입력하세요." : "의견을 남겨 주세요."}
+        contentPlaceholder={
+          adminMode ? "관리자 답변을 입력하세요." : "의견을 남겨 주세요."
+        }
         showCharCount
       />
       {error ? (
@@ -271,7 +291,11 @@ function InlineReplyForm({
         <p className={styles.inlineFormTitle}>
           <strong>{targetLabel}</strong>님에게 답글
         </p>
-        <button type="button" className={styles.inlineCancel} onClick={onCancel}>
+        <button
+          type="button"
+          className={styles.inlineCancel}
+          onClick={onCancel}
+        >
           취소
         </button>
       </div>
@@ -283,7 +307,9 @@ function InlineReplyForm({
         isPrivate={isPrivate}
         setIsPrivate={setIsPrivate}
         contentPlaceholder={
-          adminMode ? `${targetLabel}님 글에 관리자 답글` : `${targetLabel}님께 답글을 남겨 주세요.`
+          adminMode
+            ? `${targetLabel}님 글에 관리자 답글`
+            : `${targetLabel}님께 답글을 남겨 주세요.`
         }
         textareaRef={areaRef}
         compact
@@ -342,7 +368,11 @@ function ComposeFields({
           <span>
             <strong>{shared.nickname.trim()}</strong>으로 작성 중
           </span>
-          <button type="button" className={styles.identityChange} onClick={() => setIdentityOpen(true)}>
+          <button
+            type="button"
+            className={styles.identityChange}
+            onClick={() => setIdentityOpen(true)}
+          >
             닉네임·비밀번호 변경
           </button>
         </div>
@@ -363,7 +393,6 @@ function ComposeFields({
           </label>
           <label className={styles.field} htmlFor={passwordId}>
             비밀번호
-            <span className={styles.fieldHint}>수정할 때 사용합니다</span>
             <input
               id={passwordId}
               className={styles.input}
@@ -462,7 +491,10 @@ function CommentItem({
         />
       ) : null}
       {node.children.length > 0 ? (
-        <ul className={styles.replyList} aria-label={`${author}님 댓글에 대한 답글`}>
+        <ul
+          className={styles.replyList}
+          aria-label={`${author}님 댓글에 대한 답글`}
+        >
           {node.children.map((child) => (
             <CommentItem
               key={child.id}
@@ -537,15 +569,23 @@ function CommentBody({
       <header className={styles.commentMeta}>
         <div className={styles.commentAuthorRow}>
           {isReply && parentLabel ? (
-            <span className={styles.mention} title={`${parentLabel}님에게 답글`}>
+            <span
+              className={styles.mention}
+              title={`${parentLabel}님에게 답글`}
+            >
               @{parentLabel}
             </span>
           ) : null}
-          <strong id={authorId} className={node.is_admin ? styles.authorAdmin : undefined}>
+          <strong
+            id={authorId}
+            className={node.is_admin ? styles.authorAdmin : undefined}
+          >
             {author}
           </strong>
         </div>
-        <time dateTime={node.created_at}>{formatDateTime(node.created_at)}</time>
+        <time dateTime={node.created_at}>
+          {formatDateTime(node.created_at)}
+        </time>
       </header>
       {editing ? (
         <div className={styles.editBox}>
@@ -572,7 +612,11 @@ function CommentBody({
             />
           </label>
           <div className={styles.editActions}>
-            <button type="button" className={styles.smallBtnPrimary} onClick={() => void saveEdit()}>
+            <button
+              type="button"
+              className={styles.smallBtnPrimary}
+              onClick={() => void saveEdit()}
+            >
               저장
             </button>
             <button
@@ -597,7 +641,11 @@ function CommentBody({
           {canReply ? (
             <button
               type="button"
-              className={replyActive ? `${styles.actionBtn} ${styles.actionBtnActive}` : styles.actionBtn}
+              className={
+                replyActive
+                  ? `${styles.actionBtn} ${styles.actionBtnActive}`
+                  : styles.actionBtn
+              }
               onClick={onReply}
               aria-expanded={replyActive}
               aria-controls={replyFormId}
@@ -606,7 +654,11 @@ function CommentBody({
             </button>
           ) : null}
           {!node.is_admin ? (
-            <button type="button" className={styles.actionBtn} onClick={() => setEditing(true)}>
+            <button
+              type="button"
+              className={styles.actionBtn}
+              onClick={() => setEditing(true)}
+            >
               수정
             </button>
           ) : null}
