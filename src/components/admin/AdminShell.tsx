@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAdminAuth } from "@/features/auth/useAdminAuth";
+import { SiteLogo } from "@/components/brand/SiteLogo";
 import { IconArrowLeft } from "@/components/icons/Icon";
 import styles from "./AdminShell.module.scss";
 
@@ -20,7 +21,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.shell} data-admin-layout>
       <aside className={styles.aside} aria-label="관리자 메뉴">
-        <p className={styles.brand}>블로그 CMS</p>
+        <p className={styles.brand}>
+          <SiteLogo size={22} />
+          Dev Log
+        </p>
         <nav className={styles.nav}>
           <ul>
             {links.map((link) => (

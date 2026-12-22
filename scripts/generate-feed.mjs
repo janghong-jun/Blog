@@ -26,6 +26,9 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY;
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
+const siteName = (process.env.NEXT_PUBLIC_SITE_NAME ?? "Dev Log").trim() || "Dev Log";
+const siteDescription =
+  (process.env.NEXT_PUBLIC_SITE_DESCRIPTION ?? "개발 로그").trim();
 
 function abs(path) {
   return `${siteUrl}${basePath}${path}`;
@@ -59,9 +62,9 @@ const items = (posts ?? [])
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-<title>Personal Blog</title>
+<title>${siteName}</title>
 <link>${abs("/")}</link>
-<description>Personal tech blog</description>
+<description>${siteDescription}</description>
 ${items}
 </channel>
 </rss>

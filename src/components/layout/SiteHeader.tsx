@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SiteLogo } from "@/components/brand/SiteLogo";
 import { SearchDialog } from "@/components/blog/SearchDialog";
 import { IconSearch } from "@/components/icons/Icon";
 import { ThemeModeIcon } from "@/components/icons/ThemeModeIcon";
@@ -51,6 +52,7 @@ export function SiteHeader() {
             className={homeActive ? `${styles.logo} ${styles.active}` : styles.logo}
             aria-current={homeActive ? "page" : undefined}
           >
+            <SiteLogo className={styles.logoMark} />
             <span className="visually-hidden">홈으로 </span>
             {siteConfig.name}
           </Link>

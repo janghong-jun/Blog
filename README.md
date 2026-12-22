@@ -1,4 +1,4 @@
-# Personal Blog & CMS
+# Dev Log & CMS
 
 Next.js(App Router) 정적 export + Supabase 기반 개인 블로그 및 CMS입니다.
 

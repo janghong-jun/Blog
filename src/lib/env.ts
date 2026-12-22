@@ -4,10 +4,10 @@ function clean(value: string | undefined): string | undefined {
 }
 
 export const siteConfig = {
-  name: clean(process.env.NEXT_PUBLIC_SITE_NAME) ?? "Personal Blog",
+  name: clean(process.env.NEXT_PUBLIC_SITE_NAME) ?? "Dev Log",
   description:
     clean(process.env.NEXT_PUBLIC_SITE_DESCRIPTION) ??
-    "프론트엔드 개발 기록을 남기는 개인 기술 블로그",
+    "개발 로그",
   url: clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
   basePath: clean(process.env.NEXT_PUBLIC_BASE_PATH) ?? "",
 };
