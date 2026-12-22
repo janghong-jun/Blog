@@ -104,6 +104,10 @@ code {
   border: 0;
 }
 
+.route-focus-target:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

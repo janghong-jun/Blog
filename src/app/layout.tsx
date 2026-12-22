@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { RouteFocusManager } from "@/components/layout/RouteFocusManager";
 import { siteConfig } from "@/lib/env";
 import { absoluteUrl } from "@/lib/paths";
 import "@/styles/globals.scss";
@@ -40,6 +41,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <RouteFocusManager />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

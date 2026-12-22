@@ -19,6 +19,7 @@ export function SearchDialog({ open, onClose, returnFocusRef, dialogId }: Search
   const hintId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const initialFocusRef = useRef<HTMLInputElement>(null);
+  const skipReturnFocusRef = useRef(false);
 
   useModalDialog({
     open,
@@ -26,6 +27,7 @@ export function SearchDialog({ open, onClose, returnFocusRef, dialogId }: Search
     containerRef: dialogRef,
     returnFocusRef,
     initialFocusRef,
+    skipReturnFocusRef,
   });
 
   if (!open || typeof document === "undefined") return null;
@@ -51,7 +53,14 @@ export function SearchDialog({ open, onClose, returnFocusRef, dialogId }: Search
             <IconClose size={18} inheritColor />
           </button>
         </header>
-        <SearchPanel inputRef={initialFocusRef} onResultNavigate={onClose} compactEmpty />
+        <SearchPanel
+          inputRef={initialFocusRef}
+          onResultNavigate={() => {
+            skipReturnFocusRef.current = true;
+            onClose();
+          }}
+          compactEmpty
+        />
         <p id={hintId} className={styles.hint}>
           <kbd>Esc</kbd> 로 닫기 · <kbd>Ctrl</kbd>+<kbd>K</kbd> 로 다시 열기
         </p>

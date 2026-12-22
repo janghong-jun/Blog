@@ -9,6 +9,7 @@ interface UseModalDialogOptions {
   containerRef: RefObject<HTMLElement | null>;
   returnFocusRef?: RefObject<HTMLElement | null>;
   initialFocusRef?: RefObject<HTMLElement | null>;
+  skipReturnFocusRef?: RefObject<boolean>;
 }
 
 export function useModalDialog({
@@ -17,6 +18,7 @@ export function useModalDialog({
   containerRef,
   returnFocusRef,
   initialFocusRef,
+  skipReturnFocusRef,
 }: UseModalDialogOptions) {
   useEffect(() => {
     if (!open) return;
@@ -55,8 +57,12 @@ export function useModalDialog({
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      if (skipReturnFocusRef?.current) {
+        skipReturnFocusRef.current = false;
+        return;
+      }
       const returnTarget = returnFocusEl ?? previouslyFocused;
       returnTarget?.focus?.();
     };
-  }, [open, onClose, containerRef, returnFocusRef, initialFocusRef]);
+  }, [open, onClose, containerRef, returnFocusRef, initialFocusRef, skipReturnFocusRef]);
 }
