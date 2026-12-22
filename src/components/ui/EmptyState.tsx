@@ -31,7 +31,7 @@ export function EmptyState({ message, icon = "inbox", compact = false }: EmptySt
       className={compact ? `${styles.wrap} ${styles.compact}` : styles.wrap}
       role="status"
     >
-      <Glyph size={compact ? 22 : 28} inheritColor />
+      <Glyph size={compact ? 32 : 40} inheritColor />
       <p className={styles.message}>{message}</p>
     </div>
   );

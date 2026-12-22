@@ -6,6 +6,7 @@
 
 1. Supabase SQL Editor에서 **`000_reset_blog_schema.sql`** 실행
 2. 아래 **1번** 순서대로 `001` → `002` → `003` → `004` 실행
+   방문자 통계가 필요하면 그 다음 `005_site_visitor_stats.sql`을 실행합니다.
 3. 기존 관리자 계정에 프로필 다시 연결:
 
 ```sql
@@ -32,6 +33,16 @@ Storage 이미지까지 비우려면 `000_reset_blog_schema.sql` 안의 `DELETE 
 | 2 | `002_rls_and_rpc.sql` | |
 | 3 | `003_storage.sql` | |
 | 4 | `004_security_search_comments.sql` | 재실행 가능. 댓글·검색·신고 포함 |
+| 5 | `005_site_visitor_stats.sql` | 방문자 통계 공개 화면과 관리자 화면에 필요 |
+
+`005` 실행 후에도 같은 함수 없음 오류가 나면 Supabase SQL Editor에서 아래를 실행해
+PostgREST 스키마 캐시를 다시 불러옵니다.
+
+```sql
+NOTIFY pgrst, 'reload schema';
+```
+
+그 다음 Supabase Dashboard의 API 설정/Project Restart 또는 잠시 기다린 뒤 앱을 새로고침하세요.
 
 **댓글이 안 될 때만** — 위를 전부 다시 돌리지 말고, 아래 **둘 중 하나**만 하세요.
 

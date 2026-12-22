@@ -166,7 +166,7 @@ function CategoriesAdmin() {
 
       {editing ? (
         <form onSubmit={saveEdit} className={admin.card}>
-          <h2 className={admin.pageTitle} style={{ fontSize: "1.125rem" }}>
+          <h2 className={admin.pageTitle} style={{ fontSize: "1.8rem" }}>
             수정
           </h2>
           <div className={admin.toolbar}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
+import { listExcerpt } from "@/lib/content/html";
 import { postViewHref } from "@/lib/paths";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Post } from "@/types/database";
@@ -122,15 +123,18 @@ export function SearchPanel({
 
       {results.length > 0 ? (
         <ul className={styles.results} aria-label={`검색 결과 ${results.length}건`}>
-          {results.map((post) => (
-            <li key={post.id}>
-              <Link href={postViewHref(post.slug)} onClick={() => onResultNavigate?.()}>
-                {post.title}
-              </Link>
-              {post.excerpt ? <p>{post.excerpt}</p> : null}
-              <time dateTime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
-            </li>
-          ))}
+          {results.map((post) => {
+            const excerpt = listExcerpt(post.excerpt, post.content);
+            return (
+              <li key={post.id}>
+                <Link href={postViewHref(post.slug)} onClick={() => onResultNavigate?.()}>
+                  {post.title}
+                </Link>
+                {excerpt ? <p>{excerpt}</p> : null}
+                <time dateTime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>

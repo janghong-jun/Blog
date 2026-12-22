@@ -98,7 +98,7 @@ function PostsList() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4} className={admin.meta}>
+                <td colSpan={4} className={admin.tableLoading}>
                   불러오는 중…
                 </td>
               </tr>
@@ -119,22 +119,24 @@ function PostsList() {
                   </td>
                   <td className={admin.meta}>{formatDateTime(post.updated_at)}</td>
                   <td>
-                    <button
-                      type="button"
-                      className={admin.btnDanger}
-                      onClick={() => {
-                        if (!window.confirm(`「${post.title}」을(를) 삭제할까요?`)) return;
-                        void deletePost(post.id).then((result) => {
-                          if (!result.ok) toast(result.error ?? "삭제 실패", "error");
-                          else {
-                            toast("삭제했습니다.", "success");
-                            void reload();
-                          }
-                        });
-                      }}
-                    >
-                      삭제
-                    </button>
+                    <div className={admin.actions}>
+                      <button
+                        type="button"
+                        className={admin.btnDanger}
+                        onClick={() => {
+                          if (!window.confirm(`「${post.title}」을(를) 삭제할까요?`)) return;
+                          void deletePost(post.id).then((result) => {
+                            if (!result.ok) toast(result.error ?? "삭제 실패", "error");
+                            else {
+                              toast("삭제했습니다.", "success");
+                              void reload();
+                            }
+                          });
+                        }}
+                      >
+                        삭제
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

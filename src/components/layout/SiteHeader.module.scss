@@ -99,11 +99,10 @@
 
 .toolLink {
   @include icon-btn-ghost;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
+  color: var(--icon-color);
 
   &:hover {
-    color: var(--text-primary);
+    color: var(--icon-color-hover);
     text-decoration: none;
   }
 }

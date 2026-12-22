@@ -20,15 +20,16 @@
 
 .notice {
   margin: var(--space-4) 0 0;
-  font-size: 1.4rem;
+  font-size: var(--text-sm);
   color: var(--warning);
 }
 
 .empty,
 .count {
   margin: var(--space-6) 0 0;
-  font-size: 1.4rem;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
+  text-align: center;
 }
 
 .list {

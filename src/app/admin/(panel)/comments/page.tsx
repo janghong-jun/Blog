@@ -78,7 +78,7 @@ function CommentsIndex() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} className={admin.meta}>
+                <td colSpan={7} className={admin.tableLoading}>
                   불러오는 중…
                 </td>
               </tr>

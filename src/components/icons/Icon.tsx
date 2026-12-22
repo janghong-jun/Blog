@@ -51,6 +51,15 @@ export function IconSearch(props: IconProps) {
   );
 }
 
+export function IconAdmin(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3l8 3v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3z" />
+      <path d="M9.5 12l1.7 1.7 3.8-4" />
+    </Icon>
+  );
+}
+
 export function IconClose(props: IconProps) {
   return (
     <Icon {...props}>
@@ -61,17 +70,28 @@ export function IconClose(props: IconProps) {
 
 export function IconSun(props: IconProps) {
   return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    <Icon {...props} strokeWidth={2}>
+      <circle cx="12" cy="12" r="4" fill="currentColor" />
+      <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55" />
     </Icon>
   );
 }
 
-export function IconMoon(props: IconProps) {
+/** 라이트 모드에서 다크 전환용. 초승달보다 면적이 커서 잘 보임 */
+export function IconContrast(props: IconProps) {
+  return (
+    <Icon {...props} strokeWidth={2}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
+export function IconSettings(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5z" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
     </Icon>
   );
 }

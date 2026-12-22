@@ -37,16 +37,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  font-size: 1.3rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-secondary);
   min-width: 16rem;
 }
 
-.input,
-.select,
-.textarea {
-  font: inherit;
+.input {
   font-weight: 400;
   height: var(--control-height);
   min-height: var(--control-height);
@@ -104,6 +101,10 @@
   display: grid;
   gap: var(--space-4);
   grid-template-columns: repeat(auto-fit, minmax(14.4rem, 1fr));
+
+  > div {
+    text-align: center;
+  }
 }
 
 .stat {
@@ -116,7 +117,7 @@
 .statLabel {
   margin: var(--space-1) 0 0;
   font-size: 1.3rem;
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
 }
 
 .tableWrap {
@@ -137,10 +138,21 @@
     padding: var(--space-3) var(--space-4);
     text-align: left;
     border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    text-align: center;
+  }
+
+  td:not(:first-child) .actions {
+    justify-content: center;
   }
 
   th {
-    font-size: 1.4rem;
+    font-size: var(--text-sm);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--text-secondary);
@@ -154,25 +166,22 @@
   tbody tr:hover td {
     background: color-mix(in srgb, var(--accent) 4%, var(--surface));
   }
-
-  td:has(.btnDanger) {
-    text-align: center;
-
-    .actions {
-      justify-content: center;
-    }
-  }
 }
 
-.tableEmpty {
-  height: 20rem;
+.tableEmpty,
+.tableLoading {
+  height: 28rem;
   padding: 0 !important;
   text-align: center !important;
   vertical-align: middle;
+}
 
-  > div {
-    min-height: 20rem;
-  }
+.tableEmpty > div {
+  min-height: 28rem;
+}
+
+.tableLoading {
+  color: var(--text-tertiary);
 }
 
 .tableSubRow td {
@@ -186,7 +195,7 @@
   display: inline-block;
   padding: 0.24rem 0.8rem;
   border-radius: 999px;
-  font-size: 1.2rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   background: color-mix(in srgb, var(--border) 50%, var(--surface));
 }
@@ -233,7 +242,7 @@
 }
 
 .btnPrimary {
-  composes: btn;
+  @extend .btn;
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
@@ -245,13 +254,13 @@
 }
 
 .btnDanger {
-  composes: btn;
+  @extend .btn;
   border-color: color-mix(in srgb, var(--error) 40%, var(--border));
   color: var(--error);
 }
 
 .btnGhost {
-  composes: btn;
+  @extend .btn;
   background: var(--control-bg);
 
   &:hover:not(:disabled) {
@@ -266,6 +275,11 @@
   padding: 0;
 
   li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
     padding: var(--space-3) 0;
     border-bottom: 1px solid var(--border);
 
@@ -286,7 +300,7 @@
 
 .meta {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 

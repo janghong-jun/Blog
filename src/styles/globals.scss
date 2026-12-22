@@ -81,6 +81,17 @@ code {
   background: var(--border-subtle);
 }
 
+.page-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20rem;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-md);
+  text-align: center;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

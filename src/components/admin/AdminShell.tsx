@@ -5,10 +5,12 @@ import { usePathname } from "next/navigation";
 import { useAdminAuth } from "@/features/auth/useAdminAuth";
 import { SiteLogo } from "@/components/brand/SiteLogo";
 import { IconArrowLeft } from "@/components/icons/Icon";
+import { withBasePath } from "@/lib/paths";
 import styles from "./AdminShell.module.scss";
 
 const links = [
   { href: "/admin/dashboard/", label: "대시보드" },
+  { href: "/admin/analytics/", label: "방문자 통계" },
   { href: "/admin/posts/", label: "글" },
   { href: "/admin/comments/", label: "댓글" },
   { href: "/admin/categories/", label: "카테고리" },
@@ -18,9 +20,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { signOut } = useAdminAuth();
 
+  async function handleLogout() {
+    await signOut();
+    window.location.replace(withBasePath("/"));
+  }
+
   return (
-    <div className={styles.shell} data-admin-layout>
-      <aside className={styles.aside} aria-label="관리자 메뉴">
+    <div className={styles.shell}>
+      <aside className={styles.aside}>
         <p className={styles.brand}>
           <SiteLogo size={22} />
           Dev Log
@@ -40,7 +47,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </ul>
         </nav>
         <div className={styles.asideFooter}>
-          <button type="button" className={styles.logout} onClick={() => signOut()}>
+          <button type="button" className={styles.logout} onClick={() => void handleLogout()}>
             로그아웃
           </button>
           <Link href="/" className={styles.back}>

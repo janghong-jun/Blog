@@ -38,13 +38,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  font-size: 1.3rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 .input {
   @include field-outlined;
+  font-size: var(--text-md);
   padding: 0 1.6rem;
   border-radius: var(--radius-md);
 }
@@ -85,11 +86,11 @@
 .error {
   color: var(--error);
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--text-sm);
 }
 
 .notice {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }

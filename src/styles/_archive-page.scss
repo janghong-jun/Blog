@@ -16,6 +16,6 @@
 
 @mixin lead {
   margin: calc(-1 * var(--space-2)) 0 var(--space-5);
-  font-size: 1.4rem;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
 }

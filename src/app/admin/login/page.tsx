@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAdminAuth } from "@/features/auth/useAdminAuth";
 import styles from "./page.module.scss";
@@ -17,8 +17,20 @@ function LoginForm() {
   const [resetMode, setResetMode] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  if (!loading && session && isAdmin) {
-    router.replace("/admin/dashboard/");
+  useEffect(() => {
+    if (!loading && session && isAdmin) {
+      router.replace("/admin/dashboard/");
+    }
+  }, [loading, session, isAdmin, router]);
+
+  if (loading || (session && isAdmin)) {
+    return (
+      <div className={styles.page}>
+        <p className={styles.sub} role="status">
+          인증 확인 중…
+        </p>
+      </div>
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {

@@ -39,7 +39,7 @@ export function TagPostsClient({ tagSlug }: { tagSlug: string }) {
       const { data } = await client
         .from("posts")
         .select(
-          "id, title, slug, excerpt, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count",
+          "id, title, slug, excerpt, content, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count",
         )
         .in("id", ids)
         .eq("status", "published")
@@ -49,7 +49,7 @@ export function TagPostsClient({ tagSlug }: { tagSlug: string }) {
     })();
   }, [tagSlug]);
 
-  if (loading) return <p>불러오는 중…</p>;
+  if (loading) return <p className="page-status">불러오는 중…</p>;
   if (posts.length === 0) return <EmptyState message="이 태그의 글이 없습니다." icon="file" />;
 
   return (

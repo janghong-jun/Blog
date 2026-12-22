@@ -8,6 +8,7 @@ import {
   fetchPublishedSlugs,
   fetchRelatedPosts,
 } from "@/features/posts/queries";
+import { listExcerpt } from "@/lib/content/html";
 import { siteConfig } from "@/lib/env";
 import { slugStaticParams } from "@/lib/static-params";
 
@@ -28,12 +29,13 @@ export async function generateMetadata({
   if (!post) return { title: "글을 찾을 수 없음" };
 
   const url = postViewAbsoluteUrl(post.slug);
+  const description = listExcerpt(post.excerpt, post.content) ?? siteConfig.description;
   return {
     title: post.title,
-    description: post.excerpt ?? siteConfig.description,
+    description,
     openGraph: {
       title: post.title,
-      description: post.excerpt ?? undefined,
+      description,
       url,
       images: post.thumbnail_url ? [{ url: post.thumbnail_url }] : undefined,
       type: "article",
@@ -43,7 +45,7 @@ export async function generateMetadata({
     twitter: {
       card: post.thumbnail_url ? "summary_large_image" : "summary",
       title: post.title,
-      description: post.excerpt ?? siteConfig.description,
+      description,
       images: post.thumbnail_url ? [post.thumbnail_url] : undefined,
     },
     alternates: { canonical: url },
@@ -71,7 +73,7 @@ export default async function PostDetailPage({ params }: PageProps) {
     datePublished: post.published_at,
     dateModified: post.updated_at,
     image: post.thumbnail_url,
-    description: post.excerpt,
+    description: listExcerpt(post.excerpt, post.content),
   };
 
   return (

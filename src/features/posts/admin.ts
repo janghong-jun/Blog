@@ -1,5 +1,5 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { htmlToContentJson, stripHtml } from "@/lib/content/html";
+import { htmlToContentJson } from "@/lib/content/html";
 import type { Post, PostStatus } from "@/types/database";
 import { slugify } from "@/lib/utils/slug";
 
@@ -48,8 +48,7 @@ export async function savePost(
   const slug = form.slug.trim() || slugify(title);
   if (!slug) return { ok: false, error: "slug를 입력할 수 없습니다." };
 
-  const excerpt =
-    form.excerpt.trim() || stripHtml(form.htmlBody).slice(0, 280) || null;
+  const excerpt = form.excerpt.trim() || null;
 
   const basePayload = {
     title,

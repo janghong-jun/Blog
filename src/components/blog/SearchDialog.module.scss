@@ -79,13 +79,13 @@
 
 .hint {
   margin: var(--space-4) 0 0;
-  font-size: 1.2rem;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
   text-align: right;
 
   kbd {
     font-family: var(--font-mono);
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     padding: 0.1em 0.35em;
     border: 1px solid var(--border);
     border-radius: 4px;

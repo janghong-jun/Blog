@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PostViewPage() {
   return (
-    <Suspense fallback={<p>글을 불러오는 중…</p>}>
+    <Suspense fallback={<p className="page-status">글을 불러오는 중…</p>}>
       <PostViewClient />
     </Suspense>
   );

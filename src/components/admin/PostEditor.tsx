@@ -8,6 +8,7 @@ import { slugify } from "@/lib/utils/slug";
 import { postViewHref } from "@/lib/paths";
 import {
   contentJsonToHtml,
+  excerptCopiesBody,
   isTiptapDoc,
   stripHtml,
 } from "@/lib/content/html";
@@ -103,7 +104,8 @@ export function PostEditor({ postId }: PostEditorProps) {
         id: post.id,
         title: post.title,
         slug: post.slug,
-        excerpt: post.excerpt ?? "",
+        excerpt:
+          post.excerpt && excerptCopiesBody(post.excerpt, post.content) ? "" : (post.excerpt ?? ""),
         htmlBody,
         thumbnail_url: post.thumbnail_url ?? "",
         category_id: post.category_id ?? "",

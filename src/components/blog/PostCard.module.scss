@@ -16,7 +16,7 @@
 
 .postLink {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-5);
   text-decoration: none;
   color: inherit;
@@ -56,37 +56,31 @@
   overflow: hidden;
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+.date {
+  display: block;
   margin-top: var(--space-3);
-  font-size: 1.3rem;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
-
-  time {
-    color: var(--text-tertiary);
-  }
 }
 
 .pill {
   @include tag-pill;
+  margin-top: var(--space-3);
 }
 
 .thumb {
   flex-shrink: 0;
   display: block;
-  width: 10.4rem;
   height: 10.4rem;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border);
 
   img {
-    width: 100%;
+    display: block;
+    width: auto;
     height: 100%;
-    object-fit: cover;
+    max-width: 16rem;
+    object-fit: contain;
   }
 }

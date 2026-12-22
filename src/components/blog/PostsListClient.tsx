@@ -27,7 +27,7 @@ export function PostsListClient() {
       const { data, error } = await client
         .from("posts")
         .select(
-          "id, title, slug, excerpt, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count, categories(id, name, slug, description, sort_order, created_at)",
+          "id, title, slug, excerpt, content, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count, categories(id, name, slug, description, sort_order, created_at)",
         )
         .eq("status", "published")
         .order("published_at", { ascending: false });

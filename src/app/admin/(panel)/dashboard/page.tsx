@@ -92,7 +92,7 @@ function Dashboard() {
       </section>
 
       <div className={admin.card}>
-        <h2 className={admin.pageTitle} style={{ fontSize: "1.125rem" }}>
+        <h2 className={admin.pageTitle} style={{ fontSize: "1.8rem" }}>
           최근 글
         </h2>
         {recentPosts.length === 0 ? (
@@ -102,7 +102,7 @@ function Dashboard() {
             {recentPosts.map((p) => (
               <li key={p.id}>
                 <Link href={`/admin/posts/edit/?id=${p.id}`}>{p.title}</Link>
-                <span className={admin.meta}> · {formatDateTime(p.updated_at)}</span>
+                <span className={admin.meta}>{formatDateTime(p.updated_at)}</span>
               </li>
             ))}
           </ul>
@@ -110,7 +110,7 @@ function Dashboard() {
       </div>
 
       <div className={admin.card}>
-        <h2 className={admin.pageTitle} style={{ fontSize: "1.125rem" }}>
+        <h2 className={admin.pageTitle} style={{ fontSize: "1.8rem" }}>
           최근 댓글
         </h2>
         {recentComments.length === 0 ? (
@@ -119,9 +119,11 @@ function Dashboard() {
           <ul className={admin.linkList}>
             {recentComments.map((c) => (
               <li key={c.id}>
-                <strong>{c.nickname}</strong>: {c.content.slice(0, 48)}
-                {c.content.length > 48 ? "…" : ""}
-                <span className={admin.meta}> · {formatDateTime(c.created_at)}</span>
+                <span>
+                  <strong>{c.nickname}</strong>: {c.content.slice(0, 48)}
+                  {c.content.length > 48 ? "…" : ""}
+                </span>
+                <span className={admin.meta}>{formatDateTime(c.created_at)}</span>
               </li>
             ))}
           </ul>

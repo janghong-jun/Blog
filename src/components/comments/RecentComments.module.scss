@@ -38,7 +38,7 @@
 
 .meta {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
   display: flex;
   flex-wrap: wrap;

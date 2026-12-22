@@ -27,7 +27,7 @@
 }
 
 .home {
-  font-size: 1.4rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-primary);
   text-decoration: underline;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SiteLogo } from "@/components/brand/SiteLogo";
 import { SearchDialog } from "@/components/blog/SearchDialog";
-import { IconSearch } from "@/components/icons/Icon";
+import { IconAdmin, IconSearch } from "@/components/icons/Icon";
 import { ThemeModeIcon } from "@/components/icons/ThemeModeIcon";
 import { siteConfig } from "@/lib/env";
 import { useTheme } from "@/components/layout/ThemeProvider";
@@ -96,8 +96,13 @@ export function SiteHeader() {
               <ThemeModeIcon theme={theme} size={18} inheritColor />
             </button>
             {!authLoading && isAdmin ? (
-              <Link href="/admin/dashboard/" className={styles.toolLink}>
-                관리자
+              <Link
+                href="/admin/dashboard/"
+                className={styles.toolLink}
+                aria-label="관리자 화면"
+                title="관리자 화면"
+              >
+                <IconAdmin size={18} inheritColor />
               </Link>
             ) : null}
           </div>

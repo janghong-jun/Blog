@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { listExcerpt } from "@/lib/content/html";
 import { postViewHref } from "@/lib/paths";
 import type { PostWithRelations } from "@/types/database";
 import { formatDate } from "@/lib/utils/slug";
@@ -10,6 +11,7 @@ interface PostCardProps {
 
 export function PostCard({ post }: PostCardProps) {
   const date = post.published_at ?? post.created_at;
+  const excerpt = listExcerpt(post.excerpt, post.content);
 
   return (
     <li className={styles.item} aria-labelledby={`post-title-${post.id}`}>
@@ -22,7 +24,10 @@ export function PostCard({ post }: PostCardProps) {
           <h2 className={styles.title} id={`post-title-${post.id}`}>
             {post.title}
           </h2>
-          {post.excerpt ? <p className={styles.excerpt}>{post.excerpt}</p> : null}
+          {excerpt ? <p className={styles.excerpt}>{excerpt}</p> : null}
+          <time className={styles.date} dateTime={date}>
+            {formatDate(date)}
+          </time>
         </div>
         {post.thumbnail_url ? (
           <div className={styles.thumb} aria-hidden>
@@ -31,14 +36,11 @@ export function PostCard({ post }: PostCardProps) {
           </div>
         ) : null}
       </Link>
-      <footer className={styles.meta}>
-        <time dateTime={date}>{formatDate(date)}</time>
-        {post.category ? (
-          <Link href={`/categories/${post.category.slug}/`} className={styles.pill}>
-            {post.category.name}
-          </Link>
-        ) : null}
-      </footer>
+      {post.category ? (
+        <Link href={`/categories/${post.category.slug}/`} className={styles.pill}>
+          {post.category.name}
+        </Link>
+      ) : null}
     </li>
   );
 }
