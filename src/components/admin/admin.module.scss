@@ -43,7 +43,10 @@
   min-width: 16rem;
 }
 
-.input {
+.input,
+.select,
+.textarea {
+  font: inherit;
   font-weight: 400;
   height: var(--control-height);
   min-height: var(--control-height);
@@ -84,7 +87,6 @@
   height: auto;
   min-height: auto;
   padding: var(--space-2) var(--space-3);
-  resize: vertical;
   line-height: 1.55;
   resize: none;
 }
