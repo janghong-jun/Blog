@@ -13,6 +13,7 @@ import {
 } from "@/lib/content/html";
 import {
   type PostFormState,
+  deletePost,
   savePost,
   uploadMedia,
 } from "@/features/posts/admin";
@@ -184,6 +185,22 @@ export function PostEditor({ postId }: PostEditorProps) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+  async function onDelete() {
+    const id = form.id ?? postId;
+    if (!id) return;
+    if (!window.confirm(`「${form.title || "이 글"}」을(를) 삭제할까요?`)) return;
+    setSaving(true);
+    const result = await deletePost(id);
+    setSaving(false);
+    if (!result.ok) {
+      toast(result.error ?? "삭제에 실패했습니다.", "error");
+      return;
+    }
+    dirtyRef.current = false;
+    toast("삭제했습니다.", "success");
+    router.push("/admin/posts/");
+  }
+
   if (!ready) {
     return <p className={admin.meta}>글을 불러오는 중…</p>;
   }
@@ -203,6 +220,16 @@ export function PostEditor({ postId }: PostEditorProps) {
           <Link href="/admin/posts/" className={admin.btnGhost}>
             목록
           </Link>
+          {isEditing ? (
+            <button
+              type="button"
+              className={admin.btnDanger}
+              disabled={saving}
+              onClick={() => void onDelete()}
+            >
+              삭제
+            </button>
+          ) : null}
           <button
             type="button"
             className={admin.btnPrimary}
