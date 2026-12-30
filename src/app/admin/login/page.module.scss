@@ -57,11 +57,11 @@
   height: var(--control-height);
   min-height: var(--control-height);
   padding: 0 1.6rem;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: var(--radius-md);
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .textBtn {

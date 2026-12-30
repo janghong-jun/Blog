@@ -4,38 +4,37 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--header-bg);
+  color: var(--header-fg);
 }
 
 .inner {
   width: 100%;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-5);
   min-height: var(--header-height);
   display: flex;
   align-items: center;
-  gap: var(--gap-block);
+  gap: var(--space-5);
 }
 
 .logo {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 900;
   font-size: var(--text-lg);
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
+  letter-spacing: -0.04em;
+  color: var(--header-fg);
   text-decoration: none;
   flex-shrink: 0;
 
   &:hover {
     text-decoration: none;
-    opacity: 0.85;
   }
 
   &.active {
-    color: var(--text-primary);
+    color: var(--header-fg);
   }
 }
 
@@ -49,7 +48,7 @@
 
   ul {
     display: flex;
-    gap: var(--gap-block);
+    gap: var(--space-5);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -58,32 +57,48 @@
 
   a {
     display: inline-block;
-    color: var(--text-secondary);
+    color: var(--header-fg);
     text-decoration: none;
-    font-size: var(--text-sm);
-    font-weight: 500;
+    font-size: var(--text-md);
+    font-weight: 700;
+    line-height: 2.24rem;
+    border-bottom: 1px solid transparent;
 
-    &:hover {
-      color: var(--text-primary);
+    &:hover,
+    &:active {
+      color: var(--header-fg);
       text-decoration: none;
+      border-bottom-color: var(--header-fg);
     }
   }
 
   .active {
-    color: var(--text-primary);
-    font-weight: 600;
+    color: var(--header-fg);
+    font-weight: 700;
+    border-bottom-color: var(--header-fg);
   }
 }
 
 .tools {
   display: flex;
   align-items: center;
-  gap: var(--gap-tight);
+  gap: var(--space-1);
   flex-shrink: 0;
 }
 
-.searchBtn {
+.searchBtn,
+.toolLink,
+.themeToggle {
   @include icon-btn-ghost;
+  color: var(--header-fg);
+
+  &:hover:not(:disabled) {
+    color: var(--header-fg);
+    background: color-mix(in srgb, #000000 8%, transparent);
+  }
+}
+
+.searchBtn {
   font-size: var(--text-sm);
 }
 
@@ -98,15 +113,7 @@
 }
 
 .toolLink {
-  @include icon-btn-ghost;
-  color: var(--icon-color);
-
   &:hover {
-    color: var(--icon-color-hover);
     text-decoration: none;
   }
-}
-
-.themeToggle {
-  @include icon-btn-ghost;
 }

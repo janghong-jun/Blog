@@ -14,9 +14,10 @@
 
 .pageTitle {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 2.4rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font-weight: 900;
+  letter-spacing: -0.03em;
   color: var(--text-primary);
 }
 
@@ -38,7 +39,7 @@
   flex-direction: column;
   gap: var(--space-2);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 700;
   color: var(--text-secondary);
   min-width: 16rem;
 }
@@ -226,8 +227,8 @@
   min-height: var(--control-height);
   padding: 0 1.6rem;
   font: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: 700;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--control-bg);
@@ -245,13 +246,12 @@
 
 .btnPrimary {
   @extend .btn;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 
   &:hover:not(:disabled) {
-    filter: brightness(1.05);
+    background: var(--fill);
   }
 }
 

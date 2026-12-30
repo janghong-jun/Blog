@@ -2,8 +2,7 @@
 
 .pageTitle {
   @include heading;
-  font-size: clamp(2.8rem, 4vw, 3.6rem);
-  font-weight: 700;
+  font-size: clamp(2.4rem, 4vw, 4rem);
   margin: 0 0 var(--space-3);
 }
 
@@ -29,8 +28,8 @@
   min-height: var(--control-height);
   padding: 0 1.8rem;
   font: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: 700;
   letter-spacing: -0.02em;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
@@ -45,14 +44,12 @@
 
 .btnPrimary {
   composes: btn;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
 
   &:hover {
-    filter: brightness(1.05);
-    box-shadow: var(--shadow-md);
+    background: var(--fill);
   }
 }
 

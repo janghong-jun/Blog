@@ -1,12 +1,13 @@
 .counter {
   display: flex;
   margin: 0;
-  color: var(--text-tertiary);
-  font-size: var(--text-sm);
+  color: var(--footer-muted);
+  font-size: var(--text-xs);
   text-align: right;
   gap: var(--space-1);
+
   strong {
-    color: var(--text-secondary);
-    font-weight: 500;
+    color: var(--footer-fg);
+    font-weight: 700;
   }
 }

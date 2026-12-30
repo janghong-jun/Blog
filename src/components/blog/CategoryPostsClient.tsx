@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PostWithRelations } from "@/types/database";
 import { PostCard } from "@/components/blog/PostCard";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState"
+import styles from "./CategoryPostsClient.module.scss";;
 
 export function CategoryPostsClient({ categoryId }: { categoryId: string }) {
   const [posts, setPosts] = useState<PostWithRelations[]>([]);
@@ -36,7 +37,7 @@ export function CategoryPostsClient({ categoryId }: { categoryId: string }) {
   }
 
   return (
-    <ul>
+    <ul className={styles.list}>
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
