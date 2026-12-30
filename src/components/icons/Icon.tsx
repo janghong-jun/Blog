@@ -131,6 +131,16 @@ export function IconArrowLeft(props: IconProps) {
   );
 }
 
+export function IconLogout(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+      <path d="M15 16l4-4-4-4" />
+      <path d="M9 12h10" />
+    </Icon>
+  );
+}
+
 export function IconInbox(props: IconProps) {
   return (
     <Icon {...props}>

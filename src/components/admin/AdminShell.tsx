@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAdminAuth } from "@/features/auth/useAdminAuth";
 import { SiteLogo } from "@/components/brand/SiteLogo";
-import { IconArrowLeft } from "@/components/icons/Icon";
+import { IconArrowLeft, IconLogout } from "@/components/icons/Icon";
+import { ThemeModeIcon } from "@/components/icons/ThemeModeIcon";
+import { useTheme } from "@/components/layout/ThemeProvider";
 import { withBasePath } from "@/lib/paths";
 import styles from "./AdminShell.module.scss";
 
@@ -18,6 +20,7 @@ const links = [
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
   const { signOut } = useAdminAuth();
 
   async function handleLogout() {
@@ -47,7 +50,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </ul>
         </nav>
         <div className={styles.asideFooter}>
+          <button
+            type="button"
+            className={styles.themeToggle}
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={theme === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환"}
+          >
+            <ThemeModeIcon theme={theme} size={16} inheritColor />
+            {theme === "dark" ? "라이트 모드" : "다크 모드"}
+          </button>
           <button type="button" className={styles.logout} onClick={() => void handleLogout()}>
+            <IconLogout size={16} inheritColor />
             로그아웃
           </button>
           <Link href="/" className={styles.back}>

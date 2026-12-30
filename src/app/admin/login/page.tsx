@@ -3,10 +3,13 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAdminAuth } from "@/features/auth/useAdminAuth";
+import { ThemeModeIcon } from "@/components/icons/ThemeModeIcon";
+import { useTheme } from "@/components/layout/ThemeProvider";
 import styles from "./page.module.scss";
 
 function LoginForm() {
   const { signIn, resetPassword, configured, isAdmin, session, loading } = useAdminAuth();
+  const { theme, setTheme } = useTheme();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -23,9 +26,21 @@ function LoginForm() {
     }
   }, [loading, session, isAdmin, router]);
 
+  const themeToggle = (
+    <button
+      type="button"
+      className={styles.themeToggle}
+      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      aria-label={theme === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환"}
+    >
+      <ThemeModeIcon theme={theme} size={18} inheritColor />
+    </button>
+  );
+
   if (loading || (session && isAdmin)) {
     return (
       <div className={styles.page}>
+        {themeToggle}
         <p className={styles.sub} role="status">
           인증 확인 중…
         </p>
@@ -52,6 +67,7 @@ function LoginForm() {
 
   return (
     <div className={styles.page}>
+      {themeToggle}
       <div className={styles.card}>
         <h1 className={styles.title}>관리자 로그인</h1>
         <p className={styles.sub}>게시·댓글·카테고리를 관리합니다.</p>
