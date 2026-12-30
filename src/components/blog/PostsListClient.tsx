@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PostCard } from "@/components/blog/PostCard";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { fetchPublishedPostsClient } from "@/features/posts/client-queries";
 import type { PostWithRelations } from "@/types/database";
 import { PostsPagination } from "@/components/blog/PostsPagination";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -16,56 +16,18 @@ export function PostsListClient() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const client = getSupabaseBrowserClient();
-    if (!client) {
-      setLoading(false);
-      return;
-    }
-
-    (async () => {
-      setLoading(true);
-      const { data, error } = await client
-        .from("posts")
-        .select(
-          "id, title, slug, excerpt, content, thumbnail_url, category_id, status, published_at, created_at, updated_at, view_count, categories(id, name, slug, description, sort_order, created_at)",
-        )
-        .eq("status", "published")
-        .order("published_at", { ascending: false });
-
-      const postIds = (data ?? []).map((row) => row.id);
-      const { data: links } = postIds.length
-        ? await client.from("post_tags").select("post_id, tags(id, name, slug, created_at)").in("post_id", postIds)
-        : { data: [] as { post_id: string; tags: { id: string; name: string; slug: string; created_at: string } | { id: string; name: string; slug: string; created_at: string }[] | null }[] };
-
-      if (error) {
-        console.error(error);
-        setPosts([]);
-      } else {
-        setPosts(
-          (data ?? []).map((row) => {
-            const r = row as unknown as PostWithRelations & {
-              categories: PostWithRelations["category"] | PostWithRelations["category"][] | null;
-            };
-            const category = Array.isArray(r.categories)
-              ? r.categories[0] ?? null
-              : r.categories ?? null;
-            const tags = (links ?? [])
-              .filter((link) => link.post_id === r.id)
-              .flatMap((link) => {
-                if (!link.tags) return [];
-                return Array.isArray(link.tags) ? link.tags : [link.tags];
-              });
-            return {
-              ...r,
-              content: r.content ?? {},
-              category,
-              tags,
-            };
-          }),
-        );
-      }
-      setLoading(false);
-    })();
+    let cancelled = false;
+    setLoading(true);
+    fetchPublishedPostsClient()
+      .then((rows) => {
+        if (!cancelled) setPosts(rows);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
