@@ -43,7 +43,6 @@
 }
 
 .btnPrimary {
-  composes: btn;
   border-color: var(--fill);
   background: var(--fill);
   color: var(--on-fill);
@@ -54,7 +53,6 @@
 }
 
 .btnGhost {
-  composes: btn;
   background: var(--surface);
   color: var(--text-primary);
   border: 1px solid var(--border);
