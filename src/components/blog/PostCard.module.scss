@@ -1,7 +1,7 @@
 @use "@/styles/mixins" as *;
 
 .item {
-  padding: var(--space-6) 0;
+  padding: 2rem 0;
   @include list-divider;
 
   &:first-child {
@@ -39,16 +39,17 @@
 
 .title {
   @include heading;
-  font-size: 2.4rem;
+  font-size: 1.6rem;
+  font-weight: 500;
   margin: 0 0 var(--space-2);
-  line-height: 1.35;
+  line-height: 1.5;
   color: var(--text-primary);
 }
 
 .excerpt {
   margin: 0 0 var(--space-3);
-  font-size: 1.5rem;
-  line-height: 1.6;
+  font-size: 1.6rem;
+  line-height: 1.5;
   color: var(--text-secondary);
   display: -webkit-box;
   line-clamp: 2;
@@ -60,7 +61,7 @@
 .date {
   display: block;
   margin-top: var(--space-3);
-  font-size: var(--text-sm);
+  font-size: 1.2rem;
   color: var(--text-tertiary);
 }
 

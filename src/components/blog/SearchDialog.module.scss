@@ -37,7 +37,7 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 12%);
+  box-shadow: var(--shadow-popup);
   animation: slideIn 0.18s ease;
 
   @media (prefers-reduced-motion: reduce) {
@@ -70,7 +70,7 @@
   font-size: 1.6rem;
   font-weight: 600;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 
 .close {

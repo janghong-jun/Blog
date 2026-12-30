@@ -1,0 +1,33 @@
+.mark {
+  color: #2c2c2f;
+}
+
+.bg {
+  fill: currentColor;
+}
+
+.glyph {
+  fill: #ffffff;
+}
+
+.bar {
+  fill: #3478ff;
+}
+
+:global([data-theme="dark"]) .mark {
+  color: #f2f2f3;
+}
+
+:global([data-theme="dark"]) .glyph {
+  fill: #141415;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .mark {
+    color: #f2f2f3;
+  }
+
+  :global(:root:not([data-theme="light"])) .glyph {
+    fill: #141415;
+  }
+}

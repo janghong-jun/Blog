@@ -74,9 +74,9 @@
   box-sizing: border-box;
 
   &:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-muted);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-color: var(--border);
   }
 }
 
@@ -152,7 +152,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-popup);
 }
 
 .tableSizeLabel {
@@ -234,7 +234,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-popup);
 }
 
 .editorSurface {

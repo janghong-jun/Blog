@@ -14,13 +14,16 @@
       margin: var(--space-6) 0 var(--space-4);
     }
     h2 {
-      font-size: 2.4rem;
-      @include heading;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      line-height: 1.33;
       margin: var(--space-5) 0 var(--space-3);
     }
     h3 {
-      font-size: 2rem;
-      @include heading;
+      font-size: 1.6rem;
+      font-weight: 500;
+      line-height: 1.5;
       margin: var(--space-4) 0 var(--space-3);
     }
     p {

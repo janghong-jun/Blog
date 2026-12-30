@@ -2,7 +2,7 @@
 
 .pageTitle {
   @include heading;
-  font-size: clamp(2.4rem, 4vw, 4rem);
+  font-size: 3.2rem;
   margin: 0 0 var(--space-3);
 }
 
@@ -15,7 +15,8 @@
 .sectionTitle {
   @include heading;
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.5px;
   margin: var(--gap-section) 0 var(--gap-page);
 }
 
@@ -28,9 +29,9 @@
   min-height: var(--control-height);
   padding: 0 1.8rem;
   font: inherit;
-  font-size: var(--text-md);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: normal;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--control-bg);
@@ -48,7 +49,8 @@
   color: var(--on-fill);
 
   &:hover {
-    background: var(--fill);
+    border-color: var(--fill-hover);
+    background: var(--fill-hover);
   }
 }
 
@@ -58,7 +60,11 @@
   border: 1px solid var(--border);
 
   &:hover {
-    background: var(--border-subtle);
+    background: var(--surface-elevated);
+  }
+
+  &:active {
+    background: var(--border);
   }
 }
 
@@ -75,9 +81,9 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-muted);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-color: var(--border);
   }
 
   &::placeholder {
