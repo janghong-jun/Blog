@@ -23,6 +23,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/admin/Toast";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { tiptapDocToHtml } from "@/lib/content/tiptap";
+import { highlightHtml } from "@/lib/content/highlight";
 import tiptapStyles from "@/components/editor/TiptapRenderer.module.scss";
 import admin from "./admin.module.scss";
 import styles from "./PostEditor.module.scss";
@@ -290,7 +291,7 @@ export function PostEditor({ postId }: PostEditorProps) {
           <div
             className={`${styles.previewBox} ${tiptapStyles.prose} ${styles.preview}`}
             dangerouslySetInnerHTML={{
-              __html: form.htmlBody || "<p>(비어 있음)</p>",
+              __html: highlightHtml(form.htmlBody || "<p>(비어 있음)</p>"),
             }}
           />
         ) : editSource ? (

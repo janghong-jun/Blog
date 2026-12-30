@@ -15,10 +15,11 @@ import TableHeader from "@tiptap/extension-table-header";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import Placeholder from "@tiptap/extension-placeholder";
 import { ReactNodeViewRenderer } from "@tiptap/react";
-import { common, createLowlight } from "lowlight";
 import { CodeBlockView } from "@/components/editor/CodeBlockView";
+import { createCodeHighlightPlugin } from "@/components/editor/codeHighlightPlugin";
+import { lowlight } from "@/lib/content/lowlight";
 
-export const lowlight = createLowlight(common);
+export { lowlight };
 
 const BlogImage = Image.extend({
   addAttributes() {
@@ -52,6 +53,20 @@ const BlogImage = Image.extend({
 const BlogCodeBlock = CodeBlockLowlight.extend({
   addNodeView() {
     return ReactNodeViewRenderer(CodeBlockView);
+  },
+  addProseMirrorPlugins() {
+    const parentPlugins = (this.parent?.() ?? []).filter((plugin) => {
+      const key = plugin.spec.key as { key?: string } | undefined;
+      return !key?.key?.startsWith("lowlight");
+    });
+    return [
+      ...parentPlugins,
+      createCodeHighlightPlugin({
+        name: this.name,
+        lowlight: this.options.lowlight,
+        defaultLanguage: this.options.defaultLanguage,
+      }),
+    ];
   },
 });
 

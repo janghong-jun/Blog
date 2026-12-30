@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Json } from "@/types/database";
 import { CodeCopyButton } from "@/components/editor/CodeCopyButton";
+import { highlightCode } from "@/lib/content/highlight";
 import { EmptyState } from "@/components/ui/EmptyState";
 import styles from "./TiptapRenderer.module.scss";
 
@@ -134,7 +135,10 @@ function renderNode(node: Node, key: string): ReactNode {
             <CodeCopyButton code={code} />
           </div>
           <pre>
-            <code className={language ? `language-${language}` : undefined}>{code}</code>
+            <code
+              className={language ? `hljs language-${language}` : "hljs"}
+              dangerouslySetInnerHTML={{ __html: highlightCode(code, language) }}
+            />
           </pre>
         </div>
       );

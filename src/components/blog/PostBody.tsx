@@ -1,5 +1,6 @@
 import type { Json } from "@/types/database";
 import { contentJsonToHtml, isTiptapDoc } from "@/lib/content/html";
+import { highlightHtml } from "@/lib/content/highlight";
 import { TiptapStatic } from "@/components/editor/TiptapStatic";
 import tiptapStyles from "@/components/editor/TiptapRenderer.module.scss";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -11,7 +12,7 @@ export function PostBody({ content }: { content: Json }) {
     return (
       <div
         className={`${tiptapStyles.prose} ${styles.html}`}
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: highlightHtml(html) }}
       />
     );
   }

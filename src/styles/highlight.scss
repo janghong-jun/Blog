@@ -1,0 +1,163 @@
+:root {
+  --hl-keyword: #a626a4;
+  --hl-string: #0a7f3f;
+  --hl-comment: #6c6d6f;
+  --hl-number: #b76b01;
+  --hl-title: #3b5bdb;
+  --hl-attr: #0550ae;
+  --hl-tag: #cf222e;
+  --hl-name: #116329;
+  --hl-meta: #6f42c1;
+  --hl-keyword-bg: #f6e8f6;
+  --hl-string-bg: #e5f6ec;
+  --hl-comment-bg: #f3f4f5;
+  --hl-number-bg: #fff4e0;
+  --hl-title-bg: #e8edff;
+  --hl-attr-bg: #e7f0fb;
+  --hl-tag-bg: #fdecee;
+  --hl-name-bg: #e6f4ea;
+  --hl-meta-bg: #f3eefc;
+}
+
+[data-theme="dark"] {
+  --hl-keyword: #ff7b72;
+  --hl-string: #a5d6ff;
+  --hl-comment: #8b949e;
+  --hl-number: #79c0ff;
+  --hl-title: #d2a8ff;
+  --hl-attr: #79c0ff;
+  --hl-tag: #7ee787;
+  --hl-name: #7ee787;
+  --hl-meta: #d2a8ff;
+  --hl-keyword-bg: #3d1f3d;
+  --hl-string-bg: #163024;
+  --hl-comment-bg: #242424;
+  --hl-number-bg: #3a2a12;
+  --hl-title-bg: #1c2744;
+  --hl-attr-bg: #1a2a40;
+  --hl-tag-bg: #3a1d22;
+  --hl-name-bg: #1a3324;
+  --hl-meta-bg: #2a2240;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hl-keyword: #ff7b72;
+    --hl-string: #a5d6ff;
+    --hl-comment: #8b949e;
+    --hl-number: #79c0ff;
+    --hl-title: #d2a8ff;
+    --hl-attr: #79c0ff;
+    --hl-tag: #7ee787;
+    --hl-name: #7ee787;
+    --hl-meta: #d2a8ff;
+    --hl-keyword-bg: #3d1f3d;
+    --hl-string-bg: #163024;
+    --hl-comment-bg: #242424;
+    --hl-number-bg: #3a2a12;
+    --hl-title-bg: #1c2744;
+    --hl-attr-bg: #1a2a40;
+    --hl-tag-bg: #3a1d22;
+    --hl-name-bg: #1a3324;
+    --hl-meta-bg: #2a2240;
+  }
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-addition,
+.hljs-string,
+.hljs-doctag,
+.hljs-regexp,
+.hljs-number,
+.hljs-literal,
+.hljs-bullet,
+.hljs-title,
+.hljs-section,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type,
+.hljs-built_in,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-pseudo,
+.hljs-meta,
+.hljs-symbol,
+.hljs-link,
+.hljs-deletion {
+  border-radius: 3px;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-addition {
+  color: var(--hl-keyword);
+}
+
+.hljs-string,
+.hljs-doctag,
+.hljs-regexp {
+  color: var(--hl-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-bullet {
+  color: var(--hl-number);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--hl-title);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type,
+.hljs-built_in {
+  color: var(--hl-attr);
+}
+
+.hljs-tag {
+  color: var(--hl-tag);
+}
+
+.hljs-name,
+.hljs-selector-pseudo,
+.hljs-tag.hljs-name {
+  color: var(--hl-name);
+}
+
+.hljs-tag.hljs-attr {
+  color: var(--hl-attr);
+}
+
+.hljs-tag.hljs-string {
+  color: var(--hl-string);
+}
+
+.hljs-meta,
+.hljs-symbol,
+.hljs-link {
+  color: var(--hl-meta);
+}
+
+.hljs-deletion {
+  color: var(--error);
+}

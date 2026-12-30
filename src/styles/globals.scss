@@ -1,4 +1,5 @@
 @use "./variables.scss";
+@use "./highlight.scss";
 
 *,
 *::before,
@@ -82,6 +83,12 @@ code {
   padding: 0.1em 0.35em;
   border-radius: 4px;
   background: var(--border-subtle);
+}
+
+pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .page-status {
